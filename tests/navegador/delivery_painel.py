@@ -26,6 +26,8 @@ export const supabase = { from: q, rpc: async () => ({ data: null }), auth: { ge
       entregas: [{ id: "x1", etapa: "oferecida", numero: 1105, cliente: "Alessandro", endereco: "Rua A, 10 - Centro", mapa: "https://www.google.com/maps/dir/?api=1&destination=x", itens: ["1x Pizza"], cobrar: 64.79, troco: "100" }] } };
     if (body.action === "rastreio") return { data: { numero: 1105, etapa: "em_rota", entregador: { nome: "João" }, posicao: null } };
     if (body.action === "atribuir") return { data: { ok: true, enviado: true } };
+    if (body.action === "delivery_manual") return { data: { ok: true, numero: 1300, total: 106, na_cozinha: true } };
+    if (body.action === "link_entregador") return { data: { ok: true, link: "https://www.lumos.tec.br/entregador.html?t=" + "c".repeat(40), expira_em: new Date(Date.now() + 8 * 3600e3).toISOString() } };
     return { data: { ok: true } }; } } };'''
 async def main():
   async with async_playwright() as p:
@@ -36,7 +38,10 @@ async def main():
       if name in STUBS: await r.fulfill(body=STUBS[name], content_type="application/javascript")
       else: await r.continue_()
     await pg.route("**/js/*.js*", route)
-    await pg.route("**/cdnjs.cloudflare.com/**", lambda r: r.fulfill(body="", content_type="text/plain"))
+    async def cdn(r):
+      if "qrcode" in r.request.url: await r.fulfill(path="tests/.libs/qrcode.min.js", content_type="application/javascript")
+      else: await r.fulfill(body="", content_type="text/plain")
+    await pg.route("**/cdnjs.cloudflare.com/**", cdn)
     ok = lambda c, m: print(("ok: " if c else "FALHOU: ") + m)
     await pg.goto("http://localhost:8765/delivery.html"); await pg.wait_for_selector(".dl-col")
     cols = await pg.eval_on_selector_all(".dl-col h4", "e=>e.map(x=>x.innerText.replace(/\\s+/g,' '))")
@@ -58,6 +63,24 @@ async def main():
     ok(any(c[0] == "orders" and c[1]["action"] == "send_kitchen" for c in await pg.evaluate("window.__fn")), "pedido pago: Enviar para a cozinha")
     await pg.click('[data-so="e"]'); await pg.wait_for_selector("#m-ent"); await pg.click('[data-a="atribuir"]'); await pg.wait_for_timeout(300)
     ok(any(c[1].get("action") == "atribuir" and c[1].get("entregador_id") == "e1" for c in await pg.evaluate("window.__fn")), "pedido pronto: selecionar entregador e enviar")
+    # Novo pedido lançado pela equipe
+    await pg.click("#dl-novo-pedido"); await pg.wait_for_selector("#np-lista button")
+    await pg.fill("#np-nome", "Carla"); await pg.fill("#np-fone", "16977776666"); await pg.fill("#np-rua", "Rua B"); await pg.fill("#np-num", "5"); await pg.fill("#np-bairro", "Vila Nova"); await pg.fill("#np-taxa", "6")
+    await pg.click('#np-lista [data-p="p2"]'); await pg.click('#np-lista [data-p="p2"]'); await pg.fill('[data-obs="p2"]', "bem passada")
+    ok("R$ 106,00" in (await pg.inner_text("#np-total")).replace("\xa0", " "), "novo pedido: total com 2 itens e a taxa de entrega: " + (await pg.inner_text("#np-total")))
+    await pg.screenshot(path="tests/saida/delivery_novo.png")
+    await pg.click("#np-ok"); await pg.wait_for_timeout(300)
+    env = [c[1] for c in await pg.evaluate("window.__fn") if c[1].get("action") == "delivery_manual"]
+    ok(env and env[0]["itens"][0] == {"product_id": "p2", "quantidade": 2, "observacao": "bem passada"} and env[0]["endereco"]["bairro"] == "Vila Nova" and env[0]["pagamento"]["modo"] == "na_entrega", "novo pedido enviado com itens, observação, endereço e pagamento")
+    await pg.click('.lumos-dialog-back button, .lumos-alert button, [data-dialog-ok]') if await pg.locator('.lumos-dialog-back button, [data-dialog-ok]').count() else None
+    # Link do entregador: QR Code e WhatsApp de quem usa
+    await pg.click('[data-aba="entregadores"]'); await pg.wait_for_selector('[data-link="e1"]'); await pg.click('[data-link="e1"]'); await pg.wait_for_selector("#l-qr")
+    await pg.wait_for_timeout(300)
+    ok(await pg.locator("#l-qr canvas, #l-qr img").count() > 0, "janela do link mostra o QR Code")
+    href = await pg.get_attribute("#l-meu-zap", "href")
+    ok(href.startswith("https://wa.me/5516999990000?text=") and "entregador.html" in __import__("urllib.parse").parse.unquote(href), "Abrir no meu WhatsApp: mensagem pronta para o número do entregador")
+    await pg.screenshot(path="tests/saida/delivery_link.png")
+    await pg.keyboard.press("Escape"); await pg.evaluate("document.querySelectorAll('.modal-backdrop').forEach(m=>m.remove())")
     await pg.click('[data-aba="config"]'); await pg.select_option("#cf-aprov", "automatica"); await pg.fill("#cf-min", "30"); await pg.click("#cf-salvar"); await pg.wait_for_timeout(200)
     ok("salva" in await pg.inner_text("#cf-msg-salvo"), "configuração salva")
     await pg.click('[data-pausa="30"]'); await pg.wait_for_timeout(200)

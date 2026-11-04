@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Delivery | Lumos</title>
   <link rel="icon" type="image/png" href="img/logo.png">
-  <script src="js/logo.js?v=96" defer></script>
-  <link rel="stylesheet" href="css/styles.css?v=96" />
-  <script src="js/dialogs.js?v=96"></script>
+  <script src="js/logo.js?v=97" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=97" />
+  <script src="js/dialogs.js?v=97"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
   <style>
     .dl-topo { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:14px; }
@@ -35,6 +35,16 @@
     .dl-sug { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 10px; }
     .dl-sug label { display:flex; gap:6px; align-items:center; padding:6px 10px; border:1px solid var(--panel-border); border-radius:999px; font-size:13px; cursor:pointer; }
     .dl-sug label:has(input:checked) { border-color:var(--panel-accent); background:rgba(201,168,76,.12); }
+    .np-busca { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--panel-border); background:var(--panel-bg); color:var(--panel-text); }
+    .np-lista { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:6px; max-height:180px; overflow:auto; margin:8px 0; }
+    .np-lista button { text-align:left; padding:8px 10px; border-radius:10px; border:1px solid var(--panel-border); background:var(--panel-bg); color:var(--panel-text); cursor:pointer; font-size:13px; font-family:var(--panel-font-body); }
+    .np-lista button:hover { border-color:var(--panel-accent); }
+    .np-it { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:8px; align-items:center; padding:6px 0; border-bottom:1px solid var(--panel-border); font-size:13.5px; }
+    .np-it input { grid-column:1 / -1; padding:6px 9px; border-radius:8px; border:1px solid var(--panel-border); background:var(--panel-bg); color:var(--panel-text); font-size:12.5px; }
+    .np-q { display:flex; align-items:center; gap:4px; } .np-q button { width:26px; height:26px; border-radius:7px; border:1px solid var(--panel-border); background:var(--panel-bg); color:var(--panel-text); cursor:pointer; }
+    .np-tipo { display:flex; gap:6px; } .np-tipo button { flex:1; padding:9px; border-radius:10px; border:1px solid var(--panel-border); background:var(--panel-bg); color:var(--panel-text); cursor:pointer; font-weight:600; font-family:var(--panel-font-body); }
+    .np-tipo button.on { background:var(--panel-accent); border-color:var(--panel-accent); color:#1C1508; }
+    .lk-qr { display:grid; place-items:center; margin:12px 0; } .lk-qr > div { background:#fff; padding:10px; border-radius:12px; }
   </style>
 </head>
 <body>
@@ -51,7 +61,10 @@
         <button data-aba="pedidos" class="on">Pedidos</button><button data-aba="entregadores">Entregadores</button><button data-aba="mapa">Mapa</button><button data-aba="config">Configuração</button>
       </div>
 
-      <section data-painel="pedidos"><div class="dl-quadro" id="dl-quadro"></div></section>
+      <section data-painel="pedidos">
+        <div style="display:flex; justify-content:flex-end; margin-top:14px;"><button class="btn btn-primary" id="dl-novo-pedido">+ Novo pedido</button></div>
+        <div class="dl-quadro" id="dl-quadro"></div>
+      </section>
 
       <section data-painel="entregadores" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:16px;">
@@ -88,13 +101,14 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script type="module">
-    import { requireSession, signOut } from "./js/auth.js?v=96";
-    import { initThemeToggle } from "./js/theme.js?v=96";
-    import { initMobileNav } from "./js/mobileNav.js?v=96";
-    import { renderSidebar } from "./js/sidebar.js?v=96";
-    import { supabase } from "./js/supabaseClient.js?v=96";
-    import { brl, esc, ownerId, modal, onlyDigits, produtosParaVenda } from "./js/erp.js?v=96";
+    import { requireSession, signOut } from "./js/auth.js?v=97";
+    import { initThemeToggle } from "./js/theme.js?v=97";
+    import { initMobileNav } from "./js/mobileNav.js?v=97";
+    import { renderSidebar } from "./js/sidebar.js?v=97";
+    import { supabase } from "./js/supabaseClient.js?v=97";
+    import { brl, esc, ownerId, modal, onlyDigits, produtosParaVenda } from "./js/erp.js?v=97";
 
     await requireSession();
     initThemeToggle();
@@ -296,6 +310,65 @@
       });
     }
 
+    // ---------- Novo pedido (cliente ligou ou pediu no balcão) ----------
+    $("dl-novo-pedido").addEventListener("click", async () => {
+      const { data } = await produtosParaVenda(owner_id);
+      const cardapio = (data || []).filter((p) => p.is_insumo !== true && p.active !== false && p.price != null).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+      const itens = new Map();   // id -> { p, q, obs }
+      let tipo = "entrega", pagamento = "na_entrega";
+      const m = modal(`<h3 style="font-size:18px;">Novo pedido</h3>
+        <p class="settings-hint" style="margin:4px 0 12px;">Para quando o cliente liga ou pede no balcão. O pedido entra no quadro e segue o mesmo caminho dos pedidos do WhatsApp.</p>
+        <div class="erp-row2"><div class="field"><label>Nome do cliente</label><input id="np-nome" /></div><div class="field"><label>Telefone (WhatsApp)</label><input id="np-fone" inputmode="tel" placeholder="(16) 99999-9999" /></div></div>
+        <div class="np-tipo" id="np-tipo"><button data-t="entrega" class="on">🛵 Entrega</button><button data-t="retirada">🥡 Retirada no balcão</button></div>
+        <div id="np-end" style="margin-top:10px;">
+          <div class="erp-row2"><div class="field"><label>Rua</label><input id="np-rua" /></div><div class="field"><label>Número</label><input id="np-num" /></div></div>
+          <div class="erp-row2"><div class="field"><label>Bairro</label><input id="np-bairro" /></div><div class="field"><label>Complemento</label><input id="np-comp" placeholder="opcional" /></div></div>
+          <div class="erp-row2"><div class="field"><label>Ponto de referência</label><input id="np-ref" placeholder="opcional" /></div><div class="field"><label>Taxa de entrega (R$)</label><input id="np-taxa" type="number" min="0" step="0.01" value="0" /></div></div>
+        </div>
+        <h4 style="font-size:14.5px; margin-top:10px;">Itens</h4>
+        <input class="np-busca" id="np-busca" placeholder="Buscar no cardápio" autocomplete="off" />
+        <div class="np-lista" id="np-lista"></div>
+        <div id="np-itens"><p class="settings-hint">Toque nos itens acima para adicionar.</p></div>
+        <div class="field" style="margin-top:10px;"><label>Pagamento</label><select id="np-pag"><option value="na_entrega">Cobrar na entrega (ou na retirada)</option><option value="pago">Já está pago</option></select></div>
+        <div class="erp-row2"><div class="field"><label>Forma</label><select id="np-forma"><option value="dinheiro">Dinheiro</option><option value="pix">Pix</option><option value="cartao">Cartão de crédito</option><option value="debito">Cartão de débito</option></select></div>
+          <div class="field" id="np-troco-box"><label>Troco para (R$)</label><input id="np-troco" placeholder="opcional" /></div></div>
+        <div style="display:flex; justify-content:space-between; font-size:18px; font-weight:800; margin-top:6px;"><span>Total</span><span id="np-total">R$ 0,00</span></div>
+        <div id="np-msg" class="form-msg"></div>
+        <div class="modal-actions"><button class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary" id="np-ok">Criar pedido</button></div>`, { width: 620 });
+      const el = (id) => m.el.querySelector(id);
+      const lista = () => { const q = el("#np-busca").value.trim().toLowerCase();
+        el("#np-lista").innerHTML = cardapio.filter((p) => !q || p.name.toLowerCase().includes(q)).slice(0, 40).map((p) => `<button data-p="${p.id}">${esc(p.name)}<br><b>${brl(p.price)}</b></button>`).join("") || `<p class="settings-hint">Nenhum item com esse nome.</p>`; };
+      const total = () => { const sub = [...itens.values()].reduce((t, i) => t + Number(i.p.price) * i.q, 0); return sub + (tipo === "entrega" ? Number(el("#np-taxa").value || 0) : 0); };
+      const pintar = () => {
+        el("#np-itens").innerHTML = [...itens.values()].map((i) => `<div class="np-it"><span>${esc(i.p.name)}</span><span class="np-q"><button data-d="-1" data-i="${i.p.id}">−</button><b>${i.q}</b><button data-d="1" data-i="${i.p.id}">+</button></span><b>${brl(Number(i.p.price) * i.q)}</b>
+          <input data-obs="${i.p.id}" value="${esc(i.obs)}" placeholder="Observação (ex.: sem cebola)" /></div>`).join("") || `<p class="settings-hint">Toque nos itens acima para adicionar.</p>`;
+        el("#np-total").textContent = brl(total());
+      };
+      lista(); pintar();
+      el("#np-busca").addEventListener("input", lista);
+      el("#np-lista").addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (!b) return; const p = cardapio.find((x) => x.id === b.dataset.p); const it = itens.get(p.id) || { p, q: 0, obs: "" }; it.q++; itens.set(p.id, it); pintar(); });
+      el("#np-itens").addEventListener("click", (e) => { const b = e.target.closest("[data-d]"); if (!b) return; const it = itens.get(b.dataset.i); it.q += Number(b.dataset.d); if (it.q <= 0) itens.delete(b.dataset.i); pintar(); });
+      el("#np-itens").addEventListener("input", (e) => { const o = e.target.closest("[data-obs]"); if (o) itens.get(o.dataset.obs).obs = o.value; });
+      el("#np-taxa").addEventListener("input", () => (el("#np-total").textContent = brl(total())));
+      el("#np-tipo").addEventListener("click", (e) => { const b = e.target.closest("[data-t]"); if (!b) return; tipo = b.dataset.t;
+        el("#np-tipo").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); el("#np-end").style.display = tipo === "entrega" ? "" : "none"; el("#np-total").textContent = brl(total()); });
+      const trocoVisivel = () => (el("#np-troco-box").style.display = el("#np-pag").value === "na_entrega" && el("#np-forma").value === "dinheiro" ? "" : "none");
+      el("#np-pag").addEventListener("change", trocoVisivel); el("#np-forma").addEventListener("change", trocoVisivel);
+      el("#np-ok").addEventListener("click", async (e) => {
+        const msg = el("#np-msg"); e.target.disabled = true;
+        try {
+          const r = await fn("orders", { action: "delivery_manual", tipo,
+            cliente: { nome: el("#np-nome").value, telefone: el("#np-fone").value },
+            endereco: { rua: el("#np-rua").value, numero: el("#np-num").value, bairro: el("#np-bairro").value, complemento: el("#np-comp").value, referencia: el("#np-ref").value },
+            taxa_entrega: Number(el("#np-taxa").value || 0),
+            itens: [...itens.values()].map((i) => ({ product_id: i.p.id, quantidade: i.q, observacao: i.obs })),
+            pagamento: { modo: el("#np-pag").value, forma: el("#np-forma").value, troco: el("#np-troco").value } });
+          m.close(); carregarPedidos();
+          lumosAlert(`Pedido #${r.numero} criado: ${brl(r.total)}. ${r.na_cozinha ? "Já foi para a cozinha." : "Está na coluna Pago, para você enviar à cozinha."}`);
+        } catch (err) { msg.textContent = err.message; msg.className = "form-msg error"; e.target.disabled = false; }
+      });
+    });
+
     // ---------- Entregadores ----------
     let links = [];
     async function carregarListaEntregadores() {
@@ -360,13 +433,24 @@
         const r = await fn("entregas", { action: "link_entregador", entregador_id: x.id });
         const m = modal(`<h3 style="font-size:18px;">Link de ${esc(x.nome)}</h3>
           <p class="settings-hint" style="margin:6px 0 10px;">Vale até ${new Date(r.expira_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}. Ao abrir e permitir a localização, ele aparece no mapa e recebe as entregas por esse link.</p>
+          <div class="lk-qr"><div id="l-qr"></div><p class="settings-hint" style="margin-top:8px;">O entregador aponta a câmera do celular e abre direto.</p></div>
           <input readonly value="${esc(r.link)}" style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--panel-border); background:var(--panel-bg); color:var(--panel-text);" />
           <div id="l-msg" class="form-msg"></div>
-          <div class="modal-actions"><button class="btn btn-ghost" id="l-copiar">Copiar</button><button class="btn btn-ghost" id="l-novo">Gerar outro</button><button class="btn btn-primary" id="l-enviar">Enviar no WhatsApp dele</button></div>`, { width: 540 });
+          <div class="modal-actions" style="flex-wrap:wrap;"><button class="btn btn-ghost" id="l-copiar">Copiar</button><button class="btn btn-ghost" id="l-novo">Gerar outro</button>
+            <a class="btn btn-ghost" id="l-meu-zap" target="_blank" rel="noopener">Abrir no meu WhatsApp</a><button class="btn btn-primary" id="l-enviar">Enviar pelo WhatsApp da loja</button></div>`, { width: 560 });
+        // QR Code e mensagem pronta no WhatsApp de quem está usando (não depende do agente conectado)
+        const pintarLink = (link) => {
+          m.el.querySelector("input").value = link;
+          const qr = m.el.querySelector("#l-qr"); qr.innerHTML = "";
+          if (window.QRCode) new QRCode(qr, { text: link, width: 190, height: 190, correctLevel: QRCode.CorrectLevel.M });
+          const texto = `Olá, ${String(x.nome).split(" ")[0]}! 🛵 Seu link de rastreio de hoje (vale 8 horas): ${link}\nAbra e permita a localização.`;
+          const num = onlyDigits(x.telefone); m.el.querySelector("#l-meu-zap").href = `https://wa.me/${num.length <= 11 ? `55${num}` : num}?text=${encodeURIComponent(texto)}`;
+        };
+        pintarLink(r.link);
         m.el.querySelector("#l-copiar").addEventListener("click", async () => { try { await navigator.clipboard.writeText(r.link); m.el.querySelector("#l-msg").textContent = "Copiado."; } catch (_) { /* sem permissão */ } });
-        m.el.querySelector("#l-novo").addEventListener("click", async () => { const n = await fn("entregas", { action: "link_entregador", entregador_id: x.id, novo: true }); m.el.querySelector("input").value = n.link; r.link = n.link; });
+        m.el.querySelector("#l-novo").addEventListener("click", async () => { const n = await fn("entregas", { action: "link_entregador", entregador_id: x.id, novo: true }); r.link = n.link; pintarLink(n.link); });
         m.el.querySelector("#l-enviar").addEventListener("click", async (ev) => { ev.target.disabled = true; const n = await fn("entregas", { action: "link_entregador", entregador_id: x.id, enviar: true });
-          m.el.querySelector("#l-msg").textContent = n.enviado ? "Enviado no WhatsApp do entregador." : "Não foi possível enviar pelo WhatsApp. Copie o link e mande por outro meio."; m.el.querySelector("#l-msg").className = `form-msg ${n.enviado ? "success" : "error"}`; ev.target.disabled = false; carregarEntregadores(); });
+          m.el.querySelector("#l-msg").textContent = n.enviado ? "Enviado no WhatsApp do entregador." : "O WhatsApp da loja ainda não está conectado. Use o QR Code, o Copiar ou o Abrir no meu WhatsApp."; m.el.querySelector("#l-msg").className = `form-msg ${n.enviado ? "success" : "error"}`; ev.target.disabled = false; carregarEntregadores(); });
       } catch (err) { lumosAlert(err.message); }
     });
 

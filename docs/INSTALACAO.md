@@ -2490,6 +2490,16 @@ Depois, atualize as Edge Functions **`entregas`** e **`team`** (função Entrega
   ela segue enquanto a tela Minhas entregas estiver aberta.
 - Entregador sem login continua funcionando como antes, tudo pelo link.
 
+## Delivery: pedido por telefone e QR Code do entregador
+
+Sem SQL. Atualize a Edge Function **`orders`** (ação `delivery_manual` e avisos pelo WhatsApp da loja nos pedidos sem agente).
+
+- **Delivery → Pedidos → + Novo pedido**: para quando o cliente liga ou pede no balcão. Escolhe os itens do cardápio (com
+  observação), entrega ou retirada, taxa de entrega e o pagamento (cobrar na entrega, com troco, ou já pago). O cliente é
+  criado pelo telefone e entra nos Clientes; o pedido vai para a cozinha conforme a configuração do Delivery.
+- **Link do entregador**: além de Copiar, mostra o **QR Code** (o entregador aponta a câmera) e **Abrir no meu WhatsApp**
+  (mensagem pronta no WhatsApp de quem está usando), sem depender do agente conectado.
+
 ## Status atual
 
 Concluído: autenticação e controle de acesso (admin/cliente/user), catálogo de

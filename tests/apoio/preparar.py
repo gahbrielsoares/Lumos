@@ -21,7 +21,8 @@ def trecho(txt, ini, fim):
 
 orders = fn("orders")
 esbuild(trecho(orders, "async function registrarVendaNoErp", "// ---------- NFC-e automática depois do pagamento"), "fn")
-esbuild(trecho(orders, "async function pdvVenda", "// ---------- Mesa: conta e fechamento pelo garçom"), "pdv_fn")
+esbuild(trecho(orders, "async function pdvVenda", "// ---------- Delivery: pedido lançado pela equipe"), "pdv_fn")
+esbuild(trecho(orders, "async function deliveryManual", "// ---------- Mesa: conta e fechamento pelo garçom"), "manual_fn")
 esbuild(trecho(orders, "async function criarLinkPagamento", "// deno-lint-ignore no-explicit-any\nasync function approve("), "link_fn")
 imp = re.compile(r'^import \{ createClient \} from "https://esm\.sh/@supabase/supabase-js@2";', re.M)
 esbuild(imp.sub("const createClient = () => ({});", fn("fiscal")), "fiscal_t")
@@ -36,6 +37,7 @@ def npm(pacote, arquivo, destino):
     os.remove(os.path.join(LIBS, out))
 npm("xlsx@0.18.5", "dist/xlsx.full.min.js", os.path.join(LIBS, "xlsx.full.min.js"))
 npm("node-forge@1.3.1", "dist/forge.min.js", os.path.join(LIBS, "forge.min.js"))
+npm("qrcodejs@1.0.0", "qrcode.min.js", os.path.join(LIBS, "qrcode.min.js"))
 
 cert = os.path.join(LIBS, "cert")
 if not os.path.exists(os.path.join(cert, "moderno.pfx")):

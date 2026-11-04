@@ -249,12 +249,20 @@ async function sendToCustomer(ctx: any, text: string) {
 async function loadContext(orderId: string) {
   const { data: order } = await supabase.from("sales_orders").select("*").eq("id", orderId).maybeSingle();
   if (!order) return null;
-  const [{ data: lead }, { data: agent }, { data: wa }, { data: integrations }] = await Promise.all([
+  let [{ data: lead }, { data: agent }, { data: wa }, { data: integrations }] = await Promise.all([
     supabase.from("leads").select("*").eq("id", order.lead_id).maybeSingle(),
     supabase.from("agents").select("*").eq("id", order.agent_id).maybeSingle(),
     supabase.from("whatsapp_provider_config").select("*").eq("agent_id", order.agent_id).maybeSingle(),
     supabase.from("integrations").select("kind, provider, enabled, config").eq("owner_id", order.owner_id),
   ]);
+  // Pedido sem agente (lançado pela equipe): usa o WhatsApp conectado da loja, se houver, para avisar o cliente
+  if (!wa?.base_url && !order.agent_id) {
+    const { data: ags } = await supabase.from("agents").select("id, is_simulator").eq("owner_id", order.owner_id);
+    for (const a of (ags || []).sort((x, y) => Number(!!x.is_simulator) - Number(!!y.is_simulator))) {
+      const { data: w } = await supabase.from("whatsapp_provider_config").select("*").eq("agent_id", a.id).maybeSingle();
+      if (w?.base_url && w?.api_key) { wa = w; break; }
+    }
+  }
   // deno-lint-ignore no-explicit-any
   const get = (k: string) => (integrations || []).find((i: any) => i.kind === k && i.enabled);
   const simulated = !!(order.simulado || agent?.is_simulator);
@@ -661,6 +669,56 @@ async function pdvVenda(ownerId: string, userId: string, body: any) {
   return json({ ok: true, numero: so.numero, total, desconto, troco: so.pagamento?.troco || 0, nota: nota || null });
 }
 
+// ---------- Delivery: pedido lançado pela equipe ----------
+// deno-lint-ignore no-explicit-any
+async function deliveryManual(ownerId: string, userId: string, body: any) {
+  const nome = String(body.cliente?.nome || "").trim().slice(0, 80);
+  let fone = String(body.cliente?.telefone || "").replace(/\D/g, "");
+  if (!nome) return json({ error: "Informe o nome do cliente." }, 400);
+  if (fone.length < 10) return json({ error: "Informe o telefone do cliente com DDD." }, 400);
+  if (fone.length <= 11) fone = `55${fone}`;
+  const retirada = body.tipo === "retirada";
+  const end = body.endereco || {};
+  if (!retirada && (!String(end.rua || "").trim() || !String(end.bairro || "").trim())) return json({ error: "Informe a rua e o bairro da entrega." }, 400);
+  const pedidos = (Array.isArray(body.itens) ? body.itens : []).map((i: any) => ({ id: String(i.product_id || ""), q: Math.round(Number(i.quantidade || 0) * 1000) / 1000, obs: String(i.observacao || "").slice(0, 140) })).filter((i: any) => i.id && i.q > 0);
+  if (!pedidos.length) return json({ error: "Adicione ao menos um item." }, 400);
+  const { data: prods } = await supabase.from("products").select("id, name, price, unit, active, is_insumo").eq("owner_id", ownerId).in("id", [...new Set(pedidos.map((p: any) => p.id))]);
+  const mapa = Object.fromEntries((prods || []).map((p) => [p.id, p]));
+  const itens = [];
+  for (const p of pedidos) {
+    const prod = mapa[p.id];
+    if (!prod || prod.is_insumo || prod.active === false || prod.price == null) return json({ error: "Um dos itens não está disponível. Atualize a tela." }, 400);
+    itens.push({ product_id: prod.id, nome: prod.name, quantidade: p.q, unidade: prod.unit || "unidade", preco_unitario: Number(prod.price), subtotal: Math.round(Number(prod.price) * p.q * 100) / 100, ...(p.obs ? { observacao: p.obs } : {}) });
+  }
+  const subtotal = Math.round(itens.reduce((t, i) => t + i.subtotal, 0) * 100) / 100;
+  const frete = retirada ? 0 : Math.max(0, Math.round(Number(body.taxa_entrega || 0) * 100) / 100);
+  const total = Math.round((subtotal + frete) * 100) / 100;
+  const jaPago = body.pagamento?.modo === "pago";
+  const forma = ["dinheiro", "pix", "cartao", "debito"].includes(body.pagamento?.forma) ? body.pagamento.forma : "dinheiro";
+  const FORMA_TXT: Record<string, string> = { dinheiro: "Dinheiro", pix: "Pix", cartao: "Cartão de crédito", debito: "Cartão de débito" };
+  // Cliente: encontra pelo telefone (com ou sem o 55) ou cria, para ele entrar nos Clientes e receber os avisos
+  const variantes = [fone, fone.slice(2)];
+  const { data: achado } = await supabase.from("leads").select("*").eq("owner_id", ownerId).in("phone", variantes).limit(1).maybeSingle();
+  let lead = achado;
+  if (!lead) ({ data: lead } = await supabase.from("leads").insert({ owner_id: ownerId, phone: fone, name: nome, stage: "novo_contato" }).select().single());
+  const agora = new Date().toISOString();
+  const { data: so, error } = await supabase.from("sales_orders").insert({
+    owner_id: ownerId, lead_id: lead?.id || null, agent_id: lead?.agent_id || null,
+    itens, subtotal, frete, total, status: jaPago ? "pago" : "aguardando_pagamento", approved_at: agora, ...(jaPago ? { paid_at: agora } : {}),
+    pagamento: { metodo: forma, preferencia: jaPago ? "pago_na_loja" : "na_entrega", detalhe: FORMA_TXT[forma], manual: true, registrado_por: userId,
+      ...(jaPago ? { valor_cobrado: total } : {}), ...(!jaPago && body.pagamento?.troco ? { troco: String(body.pagamento.troco).slice(0, 20) } : {}) },
+    entrega: { tipo: retirada ? "retirada" : "delivery", cozinha: true, valor: frete, local: retirada ? "Balcão" : String(end.bairro || "").trim(),
+      ...(retirada ? {} : { endereco: { rua: String(end.rua || "").trim(), numero: String(end.numero || "").trim(), complemento: String(end.complemento || "").trim() || undefined, bairro: String(end.bairro || "").trim(), cidade: String(end.cidade || "").trim() || undefined, referencia: String(end.referencia || "").trim() || undefined } }) },
+    cliente: { nome, telefone: fone },
+  }).select().single();
+  if (error) return json({ error: error.message }, 500);
+  if (jaPago) { await registrarVendaNoErp(so, forma, total); await emitirNfceAutomatica(so); }
+  let naCozinha = false;
+  if (!(await cozinhaManual(ownerId))) { const ctx = await loadContext(so.id); if (ctx) naCozinha = !!(await sendToKitchen(ctx)); }
+  await registrarEvento({ owner: ownerId, acao: "pedido_manual", msg: `Pedido #${so.numero} lançado pela equipe (${retirada ? "retirada" : "entrega"}): R$ ${total.toFixed(2)}, ${jaPago ? "já pago" : "pagar na entrega"}`, ref: so.id });
+  return json({ ok: true, numero: so.numero, total, na_cozinha: naCozinha });
+}
+
 // ---------- Mesa: conta e fechamento pelo garçom (salão) ----------
 // Couvert só nos dias/horário configurados (madrugada conta como a noite anterior)
 // deno-lint-ignore no-explicit-any
@@ -852,6 +910,20 @@ Deno.serve(async (req) => {
       const { data } = trusted ? { data: null } : await supabase.auth.getUser(jwt);
       if (!trusted && !data?.user) return json({ error: "Sessão expirada." }, 401);
       return await kitchenStatus(body.ticket_id, body.status, data?.user?.id || null, trusted, trusted && typeof body.texto === "string" ? body.texto : null);
+    }
+
+    // Delivery: pedido lançado pela equipe (cliente ligou ou pediu no balcão para entrega ou retirada)
+    if (action === "delivery_manual") {
+      const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+      const { data } = await supabase.auth.getUser(jwt);
+      if (!data?.user) return json({ error: "Sessão expirada." }, 401);
+      const dono = await workspaceOf(data.user.id);
+      if (!dono) return json({ error: "Sem permissão." }, 403);
+      if (dono !== data.user.id) {
+        const { data: m } = await supabase.from("team_members").select("allowed_tabs").eq("user_id", data.user.id).maybeSingle();
+        if (!(m?.allowed_tabs || []).includes("delivery")) return json({ error: "Sem permissão." }, 403);
+      }
+      return await deliveryManual(dono, data.user.id, body);
     }
 
     // Delivery: a equipe manda o pedido pago para a cozinha
