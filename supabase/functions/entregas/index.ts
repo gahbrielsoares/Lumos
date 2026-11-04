@@ -246,7 +246,13 @@ Deno.serve(async (req) => {
       const so = await meuPedido(String(body.order_id || "")); if (!so) return json({ error: "Pedido não encontrado." }, 404);
       const agora = new Date().toISOString();
       const retirada = so.entrega?.tipo === "retirada";
-      await supabase.from("entregas").upsert({ owner_id: eq.owner, sales_order_id: so.id, etapa: retirada ? "retirado" : "entregue", entregue_em: agora, updated_at: agora }, { onConflict: "sales_order_id" });
+      // Cobrar na entrega (ou na retirada): registra o pagamento, que lança no caixa e no financeiro e baixa o estoque
+      const aReceber = so.pagamento?.preferencia === "na_entrega" && so.status === "aguardando_pagamento";
+      const forma = ["dinheiro", "pix", "cartao", "debito"].includes(body.forma) ? body.forma : null;
+      if (aReceber && !forma) return json({ error: "Escolha como o cliente pagou." }, 400);
+      if (aReceber) await orders({ action: "provider_paid", order_id: so.id, metodo: forma });
+      await supabase.from("entregas").upsert({ owner_id: eq.owner, sales_order_id: so.id, etapa: retirada ? "retirado" : "entregue", entregue_em: agora, updated_at: agora,
+        ...(aReceber ? { recebido_na_entrega: Number(so.total), forma_na_entrega: forma } : {}) }, { onConflict: "sales_order_id" });
       const t = await ticketCozinha(so.id);
       if (t) await orders({ action: "kitchen_status", ticket_id: t.id, status: "entregue" });
       return json({ ok: true });

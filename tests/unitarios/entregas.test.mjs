@@ -75,3 +75,11 @@ r = await call({ action: "motoboy_posicao", lat: -22, lng: -47 }, "a.JWT-ZE.c");
 const enZe = DB.entregas.find((e) => e.sales_order_id === "so2");
 r = await call({ action: "motoboy_aceitar", entrega_id: enZe.id }, "a.JWT-ZE.c"); ok(enZe.etapa === "em_rota", "Zé aceita pela tela dele");
 r = await call({ action: "motoboy_estado" }, "a.JWT-GARCOM.c"); ok(r.s === 401, "funcionário sem a função Entregador não usa a tela de entregas");
+
+// ---------- Finalizar sem o app do entregador (retirada ou entrega a cobrar) ----------
+DB.sales_orders.push({ ...DB.sales_orders[0], id: "so3", numero: 1052, status: "aguardando_pagamento", entrega: { tipo: "retirada", cozinha: true }, pagamento: { preferencia: "na_entrega" } });
+DB.orders.push({ id: "t3", sales_order_id: "so3", status: "pronto" });
+r = await call({ action: "finalizar", order_id: "so3" }, "JWT-DONO"); ok(r.s === 400, "cobrar na retirada: não finaliza sem informar como o cliente pagou");
+const antesPag = chamadasOrders.filter((c) => c.action === "provider_paid").length;
+r = await call({ action: "finalizar", order_id: "so3", forma: "pix" }, "JWT-DONO");
+ok(chamadasOrders.filter((c) => c.action === "provider_paid" && c.order_id === "so3" && c.metodo === "pix").length === 1 && DB.entregas.find((e) => e.sales_order_id === "so3")?.etapa === "retirado", "cliente retirou e pagou no Pix: pagamento registrado (caixa, financeiro e estoque)");

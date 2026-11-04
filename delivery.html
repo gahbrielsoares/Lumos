@@ -233,14 +233,17 @@
       if (col === "pagamento") acoes.push(`<button class="btn btn-ghost" data-a="recusar">Cancelar o pedido</button>`);
       if (col === "pago") acoes.push(`<button class="btn btn-primary" data-a="cozinha">Enviar para a cozinha</button>`);
       if (col === "cozinha") acoes.push(`<p class="settings-hint">A cozinha está preparando. Quando ela marcar como pronto, o pedido vem para a coluna Pronto.</p>`);
-      if (col === "pronto" && so.entrega?.tipo === "retirada") acoes.push(`<button class="btn btn-primary" data-a="finalizar">Cliente retirou</button>`);
+      // Cobrar na entrega ou na retirada: ao finalizar sem o app do entregador, a equipe informa como o cliente pagou
+      const aReceber = so.pagamento?.preferencia === "na_entrega" && so.status === "aguardando_pagamento";
+      const formaRecebida = aReceber ? `<div class="field"><label>Como o cliente pagou (${brl(so.total)})</label><select id="m-forma"><option value="dinheiro">Dinheiro</option><option value="pix">Pix</option><option value="cartao">Cartão de crédito</option><option value="debito">Cartão de débito</option></select></div>` : "";
+      if (col === "pronto" && so.entrega?.tipo === "retirada") acoes.push(formaRecebida, `<button class="btn btn-primary" data-a="finalizar">${aReceber ? "Cliente retirou e pagou" : "Cliente retirou"}</button>`);
       if (col === "pronto" && so.entrega?.tipo !== "retirada") {
         const ativos = entregadores.filter((x) => x.ativo !== false);
         acoes.push(ativos.length ? `<div class="field"><label>Selecionar entregador</label><select id="m-ent">${ativos.map((x) => `<option value="${x.id}" ${en?.entregador_id === x.id ? "selected" : ""}>${esc(x.nome)}</option>`).join("")}</select></div>
           <button class="btn btn-primary" data-a="atribuir">${en?.etapa === "oferecida" ? "Reenviar para o entregador" : "Enviar pedido ao entregador"}</button>` : `<p class="settings-hint">Cadastre os entregadores na aba Entregadores.</p>`,
-          `<button class="btn btn-ghost" data-a="finalizar">Entregue sem entregador cadastrado</button>`);
+          formaRecebida, `<button class="btn btn-ghost" data-a="finalizar">Entregue sem entregador cadastrado</button>`);
       }
-      if (col === "rota") acoes.push(en?.rastreio_token ? `<a class="btn btn-ghost" target="_blank" href="rastreio.html?r=${en.rastreio_token}">Ver o que o cliente vê (rastreio)</a>` : "", `<button class="btn btn-ghost" data-a="finalizar">Marcar como entregue</button>`);
+      if (col === "rota") acoes.push(en?.rastreio_token ? `<a class="btn btn-ghost" target="_blank" href="rastreio.html?r=${en.rastreio_token}">Ver o que o cliente vê (rastreio)</a>` : "", formaRecebida, `<button class="btn btn-ghost" data-a="finalizar">Marcar como entregue</button>`);
       const m = modal(`<h3 style="font-size:19px;">Pedido #${so.numero}</h3>
         <p class="settings-hint" style="margin:4px 0 10px;">${esc(so.cliente?.nome || "Cliente")} · ${esc(fone(so.cliente?.telefone))} · há ${minDesde(so.created_at)} min</p>
         <div style="border:1px solid var(--panel-border); border-radius:12px; padding:10px 12px; font-size:14px;">
@@ -263,7 +266,7 @@
           if (a === "cozinha") await fn("orders", { action: "send_kitchen", order_id: so.id });
           if (a === "atribuir") { const r = await fn("entregas", { action: "atribuir", order_id: so.id, entregador_id: m.el.querySelector("#m-ent").value }); if (!r.enviado) lumosAlert("O pedido foi oferecido, mas o WhatsApp não enviou a mensagem ao entregador. Confira a conexão do WhatsApp, ou envie o link da aba Entregadores."); }
           // Entregador com acesso ao Lumos: o pedido aparece na tela Minhas entregas dele
-          if (a === "finalizar") await fn("entregas", { action: "finalizar", order_id: so.id });
+          if (a === "finalizar") await fn("entregas", { action: "finalizar", order_id: so.id, forma: m.el.querySelector("#m-forma")?.value || null });
           m.close(); carregarPedidos();
         } catch (err) { b.disabled = false; msg(err.message, true); }
       });
