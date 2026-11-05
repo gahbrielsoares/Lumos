@@ -26,6 +26,7 @@ Nenhum teste usa o banco de verdade: todos usam um banco falso em memória.
 - `pdv_servidor`: preço sempre do cadastro, troco, desconto, produto de outra loja, venda repetida, horário offline.
 - `link_pagamento`: link do Mercado Pago e do Asaas com o valor exato e o aviso de pagamento.
 - `confirmacao_pagamento`: só dá baixa com pagamento aprovado, do pedido certo e com o valor certo.
+- `fluxo_delivery_manual`: simulação de ponta a ponta com o código real das funções orders e entregas e um banco em memória, sem WhatsApp: motoboy pelo link, pedidos de entrega e retirada, cozinha, entrega com pagamento em dinheiro, caixa, financeiro e estoque.
 - `pedido_manual`: pedido lançado pela equipe (preço do cadastro, cliente pelo telefone, troco, já pago).
 - `entregas`: entregador recebe, recusa, aceita, chega e entrega; rastreio do cliente; proteções do link.
 - `baixa_estoque`: baixa dos insumos pela ficha técnica, com a perda, sem baixar em dobro.

@@ -29,6 +29,8 @@ esbuild(imp.sub("const createClient = () => ({});", fn("fiscal")), "fiscal_t")
 esbuild(imp.sub("const createClient = () => globalThis.__sb;", fn("pagamentos")), "pag_t")
 esbuild(imp.sub("const createClient = () => globalThis.__sb;", fn("assinaturas")), "assin_t")
 esbuild(imp.sub("const createClient = () => globalThis.__sb;", fn("entregas")), "entregas_t")
+# Funções inteiras, para a simulação de ponta a ponta (banco em memória no lugar do Supabase)
+esbuild(imp.sub("const createClient = () => globalThis.__sb;", fn("orders")), "orders_full")
 
 def npm(pacote, arquivo, destino):
     if os.path.exists(destino): return
