@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Estoque | Lumos</title>
   <link rel="icon" type="image/png" href="img/logo.png">
-  <script src="js/logo.js?v=97" defer></script>
-  <link rel="stylesheet" href="css/styles.css?v=97" />
-  <script src="js/dialogs.js?v=97"></script>
+  <script src="js/logo.js?v=98" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=98" />
+  <script src="js/dialogs.js?v=98"></script>
 </head>
 <body>
 
@@ -62,12 +62,12 @@
   </div>
 
   <script type="module">
-    import { requireSession, signOut } from "./js/auth.js?v=97";
-    import { initThemeToggle } from "./js/theme.js?v=97";
-    import { initMobileNav } from "./js/mobileNav.js?v=97";
-    import { renderSidebar } from "./js/sidebar.js?v=97";
-    import { supabase } from "./js/supabaseClient.js?v=97";
-    import { brl, esc, num, todayISO, fmtDate, addDaysISO, monthRange, ownerId, moverEstoque, modal } from "./js/erp.js?v=97";
+    import { requireSession, signOut } from "./js/auth.js?v=98";
+    import { initThemeToggle } from "./js/theme.js?v=98";
+    import { initMobileNav } from "./js/mobileNav.js?v=98";
+    import { renderSidebar } from "./js/sidebar.js?v=98";
+    import { supabase } from "./js/supabaseClient.js?v=98";
+    import { brl, esc, num, todayISO, fmtDate, addDaysISO, monthRange, ownerId, moverEstoque, modal } from "./js/erp.js?v=98";
 
     await requireSession();
     initThemeToggle();
@@ -78,7 +78,7 @@
 
     const UN = { m2: "m²", saco: "sc", unidade: "un", caixa: "cx", metro: "m", kg: "kg", litro: "L", rolo: "rl", pacote: "pct", fardo: "fd", duzia: "dz" };
     let products = [];
-    const { getMyAccess } = await import("./js/workspace.js?v=97");
+    const { getMyAccess } = await import("./js/workspace.js?v=98");
     const acesso = await getMyAccess();
     const verCustos = !acesso.member || !!acesso.member.perms?.ver_custos;
     if (!verCustos) {
@@ -93,7 +93,7 @@
         supabase.from("products").select("*").eq("owner_id", owner_id).order("name"),
         supabase.from("estoque_mov").select("*, products(name, unit, segmento)").eq("owner_id", owner_id).order("created_at", { ascending: false }).limit(80),
       ]);
-      const { doOutroNicho, nichoAtual } = await import("./js/nicho.js?v=97"); await nichoAtual();
+      const { doOutroNicho, nichoAtual } = await import("./js/nicho.js?v=98"); await nichoAtual();
       products = (p || []).filter((x) => !doOutroNicho(x));
       m = (m || []).filter((x) => !doOutroNicho(x.products)).slice(0, 50);
       render();
@@ -183,7 +183,29 @@
     load();
   
     // ================= Simulação para apresentação (só administração) =================
-    import("./js/simulacao.js?v=97").then(({ botaoSimular, destacar, ficticio, trocar, esconder }) => botaoSimular(() => ({
+    import("./js/simulacao.js?v=98").then(({ botaoSimular, destacar, ficticio, trocar, esconder, paraClinica }) => botaoSimular(() => paraClinica({
+      titulo: "Estoque: nada falta na hora do atendimento",
+      antes: "As compras recebidas dão entrada sozinhas. As vendas de produtos na recepção baixam sozinhas.",
+      faz: "Mostra o saldo de cada produto e insumo, avisa o que está abaixo do mínimo ou acabou, e registra cada movimento com o motivo.",
+      depois: "O que está acabando vira pedido na aba Compras.",
+      passos: {
+        0: { acao: () => {
+            esconder("#empty");
+            ficticio("#rows", `<tr class="cr-simrow"><td><strong>Protetor solar FPS 50</strong> <span class="sim-mark">Simulação</span></td><td>3 un</td><td>6</td><td>R$ 42,00</td><td><span class="erp-badge warn">Abaixo do mínimo</span></td></tr>
+              <tr class="cr-simrow"><td><strong>Sérum vitamina C</strong> <span class="sim-mark">Simulação</span></td><td>0 un</td><td>4</td><td>R$ 58,00</td><td><span class="erp-badge bad">Zerado</span></td></tr>
+              <tr class="cr-simrow"><td><strong>Gel condutor</strong> <span class="sim-mark">Simulação</span> <span class="erp-badge muted">insumo</span></td><td>2,5 litros</td><td>1</td><td>R$ 28,00</td><td><span class="erp-badge ok">OK</span></td></tr>`);
+            trocar("#c-ctrl", "3"); trocar("#c-baixo", "1"); trocar("#c-zero", "1"); trocar("#c-valor", "R$ 196,00");
+            destacar(document.querySelector("#rows tr")); },
+          texto: "Produtos de revenda e insumos dos procedimentos, cada um com o saldo e o mínimo. O protetor solar está abaixo do mínimo e o sérum acabou: a clínica fica sabendo antes de faltar." },
+        1: { acao: () => {
+            ficticio("#movs", `<tr class="cr-simrow"><td>hoje 15:40</td><td>Protetor solar FPS 50 <span class="sim-mark">Simulação</span></td><td>Saída 1</td><td>3</td><td>Venda #2053</td></tr>
+              <tr class="cr-simrow"><td>hoje 11:20</td><td>Gel condutor <span class="sim-mark">Simulação</span></td><td>Saída 0,5</td><td>2,5</td><td>Uso nos atendimentos</td></tr>
+              <tr class="cr-simrow"><td>ontem 10:02</td><td>Protetor solar FPS 50 <span class="sim-mark">Simulação</span></td><td>Entrada 12</td><td>4</td><td>Compra #21</td></tr>`);
+            destacar(document.querySelector("#movs tr")); },
+          texto: "Cada movimento fica registrado com o motivo: a venda na recepção baixa sozinha, as compras dão entrada, e o que foi usado nos atendimentos entra como saída com o motivo." },
+        2: { texto: "O valor do estoque, pelo custo, é dinheiro parado. Com o mínimo de cada item, a clínica compra só o necessário e não deixa faltar." },
+      },
+    }, {
       titulo: "Estoque: nada falta na hora do pedido",
       antes: "As compras recebidas dão entrada sozinhas. As vendas baixam sozinhas, inclusive os insumos de cada prato, pela ficha técnica.",
       faz: "Mostra o saldo de cada produto e insumo, avisa o que está abaixo do mínimo ou acabou, e registra cada movimento com o motivo.",

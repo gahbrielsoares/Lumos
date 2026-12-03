@@ -1,4 +1,4 @@
-import { supabase } from "./supabaseClient.js?v=97";
+import { supabase } from "./supabaseClient.js?v=98";
 
 // Itens fixos (sempre visíveis, não desativáveis): dashboard, integrações, agents, settings, logout.
 // group: "crm" (atendimento e vendas) ou "erp" (gestão da loja), o menu e as Configurações agrupam por isso.
@@ -209,7 +209,7 @@ export async function getAccess() {
 
   // Funcionário do estabelecimento: só as abas da função dele (e que o estabelecimento tem liberadas)
   if (p?.role === "equipe") {
-    const { getMyAccess } = await import("./workspace.js?v=97");
+    const { getMyAccess } = await import("./workspace.js?v=98");
     const me = await getMyAccess();
     const ownerTabs = Array.isArray(me.owner?.allowed_tabs) && me.owner.allowed_tabs.length ? me.owner.allowed_tabs : null;
     const tabs = (me.member?.allowed_tabs || []).filter((k) => !ownerTabs || ownerTabs.includes(k) || (k === "entregas" && ownerTabs.includes("delivery")));
@@ -222,7 +222,7 @@ export async function getAccess() {
   }
   const allowed = Array.isArray(p?.allowed_tabs) && p.allowed_tabs.length ? p.allowed_tabs : null;
   accessCache = {
-    isAdmin, isStaff, role: p?.role || null, suporte, suporteValido, preview, allowed, status: p?.status || null, demo, modo,
+    isAdmin, isStaff, role: p?.role || null, suporte, suporteValido, preview, allowed, status: p?.status || null, demo, modo, plano: p?.plano || null,
     // A aba pode aparecer para esta conta?
     can: (key) => isStaff || suporte || !allowed || allowed.includes(key),
   };
@@ -246,7 +246,7 @@ export async function getDisabledTabs() {
   const nichoCadastro = userData?.user?.user_metadata?.nicho;
   if (!data && nichoCadastro) {
     try {
-      const { aplicarNicho } = await import("./businessConfig.js?v=97");
+      const { aplicarNicho } = await import("./businessConfig.js?v=98");
       const { info } = await aplicarNicho(nichoCadastro);
       NICHO = info.key; document.body.dataset.nicho = NICHO;
       return info.disabledTabs || [];

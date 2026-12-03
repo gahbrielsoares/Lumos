@@ -2063,3 +2063,6 @@ html.em-janela .dash-main { padding: 24px 28px 40px !important; max-width: none;
 .mb-gps { display:flex; align-items:center; gap:8px; font-size:14px; } .mb-gps i { width:10px; height:10px; border-radius:50%; background:#B94040; } .mb-gps.on i { background:#4A7C59; box-shadow:0 0 0 4px rgba(74,124,89,.25); }
 .mb-vazio { text-align:center; opacity:.75; padding:30px 10px; }
 select.mb-sel { width:100%; padding:12px; border-radius:12px; margin-top:8px; font-size:15px; }
+/* Campo + botão na mesma linha (ex.: nova categoria): o campo encolhe e o botão nunca sai da tela */
+.inline-form { flex-wrap: wrap; }
+.inline-form input { min-width: 0; flex: 1 1 160px; }

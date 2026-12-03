@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Compras | Lumos</title>
   <link rel="icon" type="image/png" href="img/logo.png">
-  <script src="js/logo.js?v=97" defer></script>
-  <link rel="stylesheet" href="css/styles.css?v=97" />
-  <script src="js/dialogs.js?v=97"></script>
+  <script src="js/logo.js?v=98" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=98" />
+  <script src="js/dialogs.js?v=98"></script>
 </head>
 <body>
 
@@ -60,12 +60,12 @@
   </div>
 
   <script type="module">
-    import { requireSession, signOut } from "./js/auth.js?v=97";
-    import { initThemeToggle } from "./js/theme.js?v=97";
-    import { initMobileNav } from "./js/mobileNav.js?v=97";
-    import { renderSidebar } from "./js/sidebar.js?v=97";
-    import { supabase } from "./js/supabaseClient.js?v=97";
-    import { brl, esc, num, todayISO, fmtDate, addDaysISO, monthRange, ownerId, moverEstoque, modal } from "./js/erp.js?v=97";
+    import { requireSession, signOut } from "./js/auth.js?v=98";
+    import { initThemeToggle } from "./js/theme.js?v=98";
+    import { initMobileNav } from "./js/mobileNav.js?v=98";
+    import { renderSidebar } from "./js/sidebar.js?v=98";
+    import { supabase } from "./js/supabaseClient.js?v=98";
+    import { brl, esc, num, todayISO, fmtDate, addDaysISO, monthRange, ownerId, moverEstoque, modal } from "./js/erp.js?v=98";
 
     await requireSession();
     initThemeToggle();
@@ -76,7 +76,7 @@
 
     let compras = [], fornecedores = [], products = [], comFicha = new Set(), fiscalTipo = {}, usos = {};
     // Produtos de outro nicho (ex.: exemplos do simulador de materiais) não aparecem na compra do restaurante
-    const { nichoAtual, doOutroNicho, segmentoNovo } = await import("./js/nicho.js?v=97");
+    const { nichoAtual, doOutroNicho, segmentoNovo } = await import("./js/nicho.js?v=98");
     const nicho = await nichoAtual();
     // O que se compra: insumo da cozinha ou produto de revenda (vendido como chega). Prato preparado não se compra.
     const preparado = (p) => comFicha.has(p.id) || fiscalTipo[p.id] === "producao";
@@ -312,7 +312,27 @@
     load();
   
     // ================= Simulação para apresentação (só administração) =================
-    import("./js/simulacao.js?v=97").then(({ botaoSimular, destacar, ficticio, trocar, esconder }) => botaoSimular(() => ({
+    import("./js/simulacao.js?v=98").then(({ botaoSimular, destacar, ficticio, trocar, esconder, paraClinica }) => botaoSimular(() => paraClinica({
+      depois: "Ao receber a mercadoria: o estoque aumenta, o custo de cada produto é atualizado e a conta a pagar nasce no Financeiro.",
+      passos: {
+        0: { acao: () => {
+            ficticio("#forn-rows", `<tr class="cr-simrow"><td><strong>Distribuidora Dermo</strong> <span class="sim-mark">Simulação</span></td><td>Lúcia · (16) 3333-0000</td><td>75.315.333/0001-09</td></tr>
+              <tr class="cr-simrow"><td><strong>Descartáveis Brasil</strong> <span class="sim-mark">Simulação</span></td><td>Paulo · (16) 3444-0000</td><td>12.345.678/0001-95</td></tr>`);
+            destacar(document.querySelector("#forn-rows tr")); } },
+        1: { acao: () => {
+            esconder("#empty");
+            ficticio("#rows", `<tr class="cr-simrow"><td>#21 <span class="sim-mark">Simulação</span></td><td>Distribuidora Dermo</td><td>3</td><td>R$ 860,00</td><td><span class="erp-badge warn">Aberta</span></td></tr>`);
+            trocar("#c-abertas", "1"); destacar(document.querySelector("#rows tr")); },
+          texto: "O pedido de séruns, máscaras e protetores solares foi lançado com o custo de cada item. Enquanto a mercadoria não chega, a compra fica aberta." },
+        2: { acao: () => {
+            document.querySelectorAll("#rows tr[data-sim-tmp]").forEach((t) => t.remove());
+            ficticio("#rows", `<tr class="cr-simrow"><td>#21 <span class="sim-mark">Simulação</span></td><td>Distribuidora Dermo</td><td>3</td><td>R$ 860,00</td><td><span class="erp-badge ok">Recebida</span></td></tr>
+              <tr class="cr-simrow"><td>#19 <span class="sim-mark">Simulação</span></td><td>Descartáveis Brasil</td><td>2</td><td>R$ 240,00</td><td><span class="erp-badge ok">Recebida</span></td></tr>`);
+            trocar("#c-abertas", "0"); trocar("#c-recebidas", "R$ 1.100,00"); trocar("#c-forn", "2");
+            destacar(document.querySelector("#rows tr")); },
+          texto: "Chegou! Um clique em Receber e, sozinho: o estoque aumenta, o custo médio de cada produto é atualizado e a conta a pagar aparece no Financeiro com o vencimento." },
+      },
+    }, {
       titulo: "Compras: do pedido ao fornecedor até o estoque",
       antes: "O Estoque mostra o que está acabando. O dono escolhe o fornecedor e faz o pedido aqui.",
       faz: "Guarda os fornecedores e os pedidos de compra, com os itens, o custo e o vencimento.",

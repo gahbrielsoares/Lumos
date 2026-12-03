@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dashboard | Lumos</title>
   <link rel="icon" type="image/png" href="img/logo.png">
-  <script src="js/logo.js?v=97" defer></script>
-  <link rel="stylesheet" href="css/styles.css?v=97" />
+  <script src="js/logo.js?v=98" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=98" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
-  <script src="js/dialogs.js?v=97"></script>
+  <script src="js/dialogs.js?v=98"></script>
 </head>
 <body>
 
@@ -120,19 +120,28 @@
   </div>
 
   <script type="module">
-    import { requireSession, signOut } from "./js/auth.js?v=97";
-    import { listLeadsActiveInRange, activityDate, STAGE_LABELS } from "./js/leads.js?v=97";
-    import { countTodayAppointments, getBusinessHours } from "./js/agendamentos.js?v=97";
-    import { listAgents } from "./js/agents.js?v=97";
-    import { initThemeToggle } from "./js/theme.js?v=97";
-    import { initMobileNav } from "./js/mobileNav.js?v=97";
-    import { renderSidebar } from "./js/sidebar.js?v=97";
-    import { getRange } from "./js/dateRange.js?v=97";
-    import { getDisabledDashboardCards, saveDisabledDashboardCards } from "./js/businessConfig.js?v=97";
+    import { requireSession, signOut } from "./js/auth.js?v=98";
+    import { listLeadsActiveInRange, activityDate, STAGE_LABELS } from "./js/leads.js?v=98";
+    import { countTodayAppointments, getBusinessHours } from "./js/agendamentos.js?v=98";
+    import { listAgents } from "./js/agents.js?v=98";
+    import { initThemeToggle } from "./js/theme.js?v=98";
+    import { initMobileNav } from "./js/mobileNav.js?v=98";
+    import { renderSidebar } from "./js/sidebar.js?v=98";
+    import { getRange } from "./js/dateRange.js?v=98";
+    import { getDisabledDashboardCards, saveDisabledDashboardCards } from "./js/businessConfig.js?v=98";
 
     await requireSession();
     initThemeToggle();
     await renderSidebar("dashboard");
+    // Clínica: os quadros falam de contatos, clientes e agendamentos do dia
+    if (document.body.dataset.nicho === "clinica") {
+      const rot = { "card-stat_leads": "Contatos atendidos", "card-stat_clientes": "Clientes", "card-stat_consultas": "Agendados hoje" };
+      for (const [id, t] of Object.entries(rot)) { const l = document.querySelector(`#${id} .label`); if (l) l.textContent = t; }
+      const tit = { "card-chart_volume": ["Contatos por dia", "Quantas pessoas falaram com a clínica a cada dia no período (novas e retornos)."],
+        "card-chart_weekday": ["Contatos por dia da semana", "Quais dias têm mais procura."],
+        "card-table_leads": ["Contatos no período", "Todas as pessoas que falaram com a clínica no período. Clique numa linha para ver o histórico completo."] };
+      for (const [id, [h, p]] of Object.entries(tit)) { const c = document.getElementById(id); if (c) { c.querySelector("h3").textContent = h; c.querySelector("p").textContent = p; } }
+    }
     // Restaurante: os quadros falam de contatos, clientes e reservas
     if (document.body.dataset.nicho === "restaurante") {
       const rot = { "card-stat_leads": "Contatos atendidos", "card-stat_clientes": "Clientes", "card-stat_consultas": "Reservas hoje" };
@@ -333,7 +342,25 @@
     });
   
     // ================= Simulação para apresentação (só administração) =================
-    import("./js/simulacao.js?v=97").then(({ botaoSimular, destacar, ficticio, trocar, esconder }) => botaoSimular(() => ({
+    import("./js/simulacao.js?v=98").then(({ botaoSimular, destacar, ficticio, trocar, esconder, paraClinica }) => botaoSimular(() => paraClinica({
+      titulo: "Dashboard: o movimento da clínica num olhar",
+      antes: "Tudo o que acontece no Lumos: conversas no WhatsApp, agendamentos, atendimentos e pagamentos.",
+      faz: "Resume o período escolhido em números e gráficos: quantas pessoas falaram com a clínica, quantas viraram clientes, os agendamentos do dia e os dias e horários de mais procura.",
+      depois: "Ajuda a decidir: em que dias abrir mais horários, quando fazer uma campanha. O detalhe de cada número está nas outras abas.",
+      passos: {
+        0: { texto: "Hoje, ontem, 7 dias, este mês, este ano: todos os números e gráficos acompanham o período escolhido. Se a clínica tem mais de um WhatsApp, dá para ver cada um separado." },
+        1: { acao: () => { trocar("#stat-leads", "96"); trocar("#stat-clientes", "58"); trocar("#stat-consultas", "9"); destacar(document.getElementById("card-stat_leads")?.closest(".panel-stat-grid")); },
+          texto: "Neste exemplo, 96 pessoas falaram com a clínica no mês, 58 já são clientes e há 9 atendimentos agendados para hoje. Tudo contado sozinho, a partir das conversas e da agenda." },
+        2: { texto: "Este gráfico mostra quantas conversas chegaram por dia. Um pico logo depois de uma campanha mostra que ela funcionou." },
+        3: { texto: "Os dias da semana e os horários com mais procura. É com isso que a clínica decide quando abrir mais horários ou escalar mais uma profissional." },
+        4: { acao: () => {
+            esconder("#table-empty");
+            ficticio("#leads-table-body", `<tr class="cr-simrow"><td>agora</td><td><strong>Mariana Alves</strong> <span class="sim-mark">Simulação</span></td><td>(16) 99999-0000</td><td>Limpeza de pele, quinta 14h</td><td><span class="pill-badge">Consulta Agendada</span></td></tr>
+              <tr class="cr-simrow"><td>há 25 min</td><td><strong>Renata Dias</strong> <span class="sim-mark">Simulação</span></td><td>(16) 98888-1111</td><td>Pacote de drenagem linfática</td><td><span class="pill-badge stage-vendido">Compareceu</span></td></tr>`);
+            destacar(document.getElementById("card-table_leads")); },
+          texto: "E aqui os últimos atendimentos, com o motivo do contato e a etapa de cada um. A Mariana marcou uma limpeza de pele pelo WhatsApp, e a Renata já veio e virou cliente." },
+      },
+    }, {
       titulo: "Dashboard: o movimento da casa num olhar",
       antes: "Tudo o que acontece no Lumos: conversas no WhatsApp, pedidos, reservas e contas pagas.",
       faz: "Resume o período escolhido em números e gráficos: quantas pessoas falaram com a casa, quantas viraram clientes, as reservas, os dias e os horários de pico.",

@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Relatórios | Lumos</title>
   <link rel="icon" type="image/png" href="img/logo.png">
-  <script src="js/logo.js?v=97" defer></script>
-  <link rel="stylesheet" href="css/styles.css?v=97" />
+  <script src="js/logo.js?v=98" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=98" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
-  <script src="js/dialogs.js?v=97"></script>
+  <script src="js/dialogs.js?v=98"></script>
 </head>
 <body>
 
@@ -75,12 +75,12 @@
   </div>
 
   <script type="module">
-    import { requireSession, signOut } from "./js/auth.js?v=97";
-    import { initThemeToggle } from "./js/theme.js?v=97";
-    import { initMobileNav } from "./js/mobileNav.js?v=97";
-    import { renderSidebar } from "./js/sidebar.js?v=97";
-    import { supabase } from "./js/supabaseClient.js?v=97";
-    import { brl, esc, num, todayISO, fmtDate, addDaysISO, monthRange, ownerId, moverEstoque, modal } from "./js/erp.js?v=97";
+    import { requireSession, signOut } from "./js/auth.js?v=98";
+    import { initThemeToggle } from "./js/theme.js?v=98";
+    import { initMobileNav } from "./js/mobileNav.js?v=98";
+    import { renderSidebar } from "./js/sidebar.js?v=98";
+    import { supabase } from "./js/supabaseClient.js?v=98";
+    import { brl, esc, num, todayISO, fmtDate, addDaysISO, monthRange, ownerId, moverEstoque, modal } from "./js/erp.js?v=98";
 
     await requireSession();
     initThemeToggle();
@@ -171,7 +171,27 @@
     load();
   
     // ================= Simulação para apresentação (só administração) =================
-    import("./js/simulacao.js?v=97").then(({ botaoSimular, destacar, ficticio, trocar }) => botaoSimular(() => ({
+    import("./js/simulacao.js?v=98").then(({ botaoSimular, destacar, ficticio, trocar, paraClinica }) => botaoSimular(() => paraClinica({
+      titulo: "Relatórios: quanto a clínica fatura e quanto sobra",
+      antes: "As vendas pagas, o custo dos produtos vendidos e as despesas lançadas no Financeiro.",
+      faz: "Mostra o faturamento, o ticket médio, o lucro bruto, as despesas e o resultado do período, os procedimentos mais vendidos e as formas de pagamento.",
+      passos: [
+        { titulo: "O resultado do período", acao: () => {
+            [["#c-fat", "R$ 23.480,00"], ["#c-vendas", "142"], ["#c-ticket", "R$ 165,35"], ["#c-lucro", "R$ 22.540,00"], ["#c-desp", "R$ 12.300,00"], ["#c-res", "R$ 10.240,00"]].forEach(([s, v]) => trocar(s, v));
+            destacar(document.getElementById("c-fat")?.closest(".panel-stat-grid")); },
+          texto: "Neste mês de exemplo: R$ 23.480,00 em vendas, ticket médio de R$ 165,35, lucro bruto de R$ 22.540,00 (vendas menos o custo dos produtos vendidos), R$ 12.300,00 de despesas e R$ 10.240,00 de resultado. Sem planilha." },
+        { titulo: "Dia a dia", acao: () => destacar(document.getElementById("chart")),
+          texto: "O gráfico mostra o faturamento de cada dia. Fica fácil ver o efeito de uma campanha ou de uma data como o Dia das Mães." },
+        { titulo: "Os mais vendidos", acao: () => {
+            ficticio("#top", `<tr class="cr-simrow"><td>Pacote de 10 drenagens <span class="sim-mark">Simulação</span></td><td>6</td><td>R$ 6.000,00</td></tr><tr class="cr-simrow"><td>Limpeza de pele profunda <span class="sim-mark">Simulação</span></td><td>28</td><td>R$ 5.040,00</td></tr><tr class="cr-simrow"><td>Microagulhamento <span class="sim-mark">Simulação</span></td><td>9</td><td>R$ 3.150,00</td></tr><tr class="cr-simrow"><td>Protetor solar FPS 50 <span class="sim-mark">Simulação</span></td><td>22</td><td>R$ 1.977,80</td></tr>`);
+            destacar(document.getElementById("top")?.closest(".panel-table-wrap")); },
+          texto: "Os procedimentos e produtos campeões, com quantidade e faturamento. O dono vê o que mais traz dinheiro e onde vale investir." },
+        { titulo: "Como as clientes pagam", acao: () => {
+            ficticio("#formas", `<tr class="cr-simrow"><td>Pix <span class="sim-mark">Simulação</span></td><td>70</td><td>R$ 9.820,00</td></tr><tr class="cr-simrow"><td>Cartão de crédito</td><td>52</td><td>R$ 10.640,00</td></tr><tr class="cr-simrow"><td>Cartão de débito</td><td>20</td><td>R$ 3.020,00</td></tr>`);
+            destacar(document.getElementById("formas")?.closest(".panel-table-wrap")); },
+          texto: "As vendas por forma de pagamento, para conferir com a maquininha e com o extrato do banco." },
+      ],
+    }, {
       titulo: "Relatórios: quanto a casa vende e quanto sobra",
       antes: "As vendas pagas, o custo de cada prato (da ficha técnica) e as despesas lançadas no Financeiro.",
       faz: "Mostra o faturamento, o ticket médio, o lucro bruto, as despesas e o resultado do período, os mais vendidos e as formas de pagamento.",

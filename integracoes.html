@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Integrações | Lumos</title>
   <link rel="icon" type="image/png" href="img/logo.png">
-  <script src="js/logo.js?v=97" defer></script>
-  <link rel="stylesheet" href="css/styles.css?v=97" />
+  <script src="js/logo.js?v=98" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=98" />
   <style>
     .int-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; margin-top: 24px; }
     .int-grid .hub-card { cursor: pointer; transition: border-color .2s ease, transform .2s ease; }
@@ -29,7 +29,7 @@
     .int-table .row-del { background: none; border: none; color: #B94040; cursor: pointer; font-size: 18px; padding: 4px 8px; }
     .secret-saved { font-size: 12px; color: #7FBF8A; margin-top: 6px; }
   </style>
-  <script src="js/dialogs.js?v=97"></script>
+  <script src="js/dialogs.js?v=98"></script>
 </head>
 <body>
 
@@ -76,15 +76,15 @@
   </div>
 
   <script type="module">
-    import { requireSession, signOut } from "./js/auth.js?v=97";
-    import { initThemeToggle } from "./js/theme.js?v=97";
-    import { initMobileNav } from "./js/mobileNav.js?v=97";
-    import { renderSidebar } from "./js/sidebar.js?v=97";
-    import { esc } from "./js/erp.js?v=97";
-    import { getBusinessConfig } from "./js/businessConfig.js?v=97";
+    import { requireSession, signOut } from "./js/auth.js?v=98";
+    import { initThemeToggle } from "./js/theme.js?v=98";
+    import { initMobileNav } from "./js/mobileNav.js?v=98";
+    import { renderSidebar } from "./js/sidebar.js?v=98";
+    import { esc } from "./js/erp.js?v=98";
+    import { getBusinessConfig } from "./js/businessConfig.js?v=98";
     import {
       INTEGRATIONS, getIntegrationDef, listIntegrations, getIntegration, saveIntegration,
-    } from "./js/integrations.js?v=97";
+    } from "./js/integrations.js?v=98";
 
     await requireSession();
     initThemeToggle();
@@ -313,14 +313,22 @@
     });
     // Ajuda: o que a loja precisa passar (lista geral ou da integração aberta)
     {
-      const { botaoAjuda } = await import("./js/ajuda.js?v=97");
+      const { botaoAjuda } = await import("./js/ajuda.js?v=98");
       botaoAjuda(new URLSearchParams(location.search).get("tipo") || "integracoes");
     }
   
     // ================= Simulação para apresentação (só administração) =================
-    import("./js/simulacao.js?v=97").then(({ botaoSimular, destacar }) => botaoSimular(() => {
+    import("./js/simulacao.js?v=98").then(({ botaoSimular, destacar, paraClinica }) => botaoSimular(() => {
       const card = (txt) => [...document.querySelectorAll("#int-list .hub-card")].find((c) => c.textContent.includes(txt));
-      return {
+      return paraClinica({
+        antes: "A clínica já usa outros serviços: conta para receber pagamentos, sistema de estoque.",
+        depois: "Com tudo ligado, o pagamento é confirmado sozinho e o estoque fica sincronizado, sem digitar nada duas vezes.",
+        passos: {
+          0: { texto: "Aqui ficam todas as conexões do Lumos: pagamento, estoque e até uma API própria da clínica." },
+          1: { remover: true },
+          2: { texto: "A integração de pagamento define como a cliente paga: Pix, pagamento na hora ou link com o valor exato pelo WhatsApp, confirmado sozinho." },
+        },
+      }, {
         titulo: "Integrações: o Lumos conversando com os outros sistemas",
         antes: "A loja já usa outros serviços: emissor de notas, conta para receber pagamentos, sistema de estoque.",
         faz: "Liga o Lumos a esses serviços. Cada integração tem o passo a passo e a lista do que a loja precisa informar.",
@@ -335,7 +343,7 @@
           { titulo: "Sempre com ajuda", acao: () => destacar(document.getElementById("int-list")),
             texto: "Em cada integração, o botão Ajuda mostra exatamente o que a loja precisa passar para conectar, com a opção de copiar a lista ou mandar pelo WhatsApp." },
         ],
-      };
+      });
     }));
   </script>
 </body>

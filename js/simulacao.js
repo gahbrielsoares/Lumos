@@ -4,8 +4,8 @@
 // 2) "Simular": passo a passo com uma historinha e dados FICTÍCIOS, montados só na tela.
 //    Nada é gravado no banco: relatórios, financeiro e notas nunca recebem dados de simulação.
 // =====================================================================
-import { getAccess } from "./sidebar.js?v=97";
-import { barraFerramentas } from "./ajuda.js?v=97";
+import { getAccess } from "./sidebar.js?v=98";
+import { barraFerramentas } from "./ajuda.js?v=98";
 
 const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -16,7 +16,19 @@ export async function podeSimular() {
   const pref = preferenciaTutoriais();
   if (pref === "on") return true;
   if (pref === "off") return false;
-  try { const a = await getAccess(); return !!(a.isStaff || a.suporte); } catch (_) { return false; }
+  // Conta de demonstração para clientes em negociação (profiles.plano = 'demonstracao'): simulações ligadas
+  try { const a = await getAccess(); return !!(a.isStaff || a.suporte || a.plano === "demonstracao"); } catch (_) { return false; }
+}
+
+// Versão da simulação para o nicho de clínica (e estética): troca títulos, textos e passos quando a conta é desse nicho.
+// over: { titulo, antes, faz, depois, preparar, limpar, passos } ; passos pode ser a lista inteira ou { índice: {titulo, texto, acao} }
+export function paraClinica(over, cfg) {
+  if (document.body.dataset.nicho !== "clinica" || !over) return cfg;
+  const novo = { ...cfg };
+  for (const k of ["titulo", "antes", "faz", "depois", "preparar", "limpar"]) if (k in over) novo[k] = over[k];
+  if (Array.isArray(over.passos)) novo.passos = over.passos;
+  else if (over.passos) novo.passos = cfg.passos.map((p, i) => (over.passos[i] ? { ...p, ...over.passos[i] } : p)).filter((p) => !p.remover);
+  return novo;
 }
 
 // Destaca um elemento por alguns segundos

@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Agendamentos | Lumos</title>
   <link rel="icon" type="image/png" href="img/logo.png">
-  <script src="js/logo.js?v=97" defer></script>
-  <link rel="stylesheet" href="css/styles.css?v=97" />
-  <script src="js/dialogs.js?v=97"></script>
+  <script src="js/logo.js?v=98" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=98" />
+  <script src="js/dialogs.js?v=98"></script>
 </head>
 <body>
 
@@ -82,16 +82,16 @@
   </div>
 
   <script type="module">
-    import { requireSession, signOut } from "./js/auth.js?v=97";
-    import { initThemeToggle } from "./js/theme.js?v=97";
-    import { initMobileNav } from "./js/mobileNav.js?v=97";
-    import { renderSidebar } from "./js/sidebar.js?v=97";
-    import { getRange } from "./js/dateRange.js?v=97";
-    import { supabase } from "./js/supabaseClient.js?v=97";
-    import { updateLeadStage } from "./js/leads.js?v=97";
+    import { requireSession, signOut } from "./js/auth.js?v=98";
+    import { initThemeToggle } from "./js/theme.js?v=98";
+    import { initMobileNav } from "./js/mobileNav.js?v=98";
+    import { renderSidebar } from "./js/sidebar.js?v=98";
+    import { getRange } from "./js/dateRange.js?v=98";
+    import { supabase } from "./js/supabaseClient.js?v=98";
+    import { updateLeadStage } from "./js/leads.js?v=98";
     import {
       listAppointmentsInRange, createAppointment, updateAppointmentStatus, APPOINTMENT_STATUS_LABELS,
-    } from "./js/agendamentos.js?v=97";
+    } from "./js/agendamentos.js?v=98";
 
     await requireSession();
     initThemeToggle();
@@ -223,11 +223,30 @@
     loadList(currentRange);
   
     // ================= Simulação para apresentação (só administração) =================
-    import("./js/simulacao.js?v=97").then(({ botaoSimular, destacar, ficticio, esconder }) => botaoSimular(() => {
+    import("./js/simulacao.js?v=98").then(({ botaoSimular, destacar, ficticio, esconder, paraClinica }) => botaoSimular(() => {
       const rest = document.body.dataset.nicho === "restaurante";
       const amanha = new Date(Date.now() + 86400000).toLocaleDateString("pt-BR");
       const sab = new Date(Date.now() + 3 * 86400000).toLocaleDateString("pt-BR");
-      return {
+      return paraClinica({
+        titulo: "Agendamentos: a agenda da clínica pelo WhatsApp",
+        antes: "A cliente pede um horário no WhatsApp. A IA confere o horário de funcionamento e marca o procedimento.",
+        faz: "Lista os horários marcados com nome, WhatsApp, data e procedimento, e a situação de cada um.",
+        depois: "Quem comparece vira cliente na aba Clientes, com o histórico dos atendimentos.",
+        passos: [
+          { titulo: "O horário chegou sozinho", acao: () => {
+              esconder("#table-empty");
+              ficticio("#table-body", `<tr class="cr-simrow"><td><strong>Mariana Alves</strong> <span class="sim-mark">Simulação</span></td><td>(16) 99999-0000</td><td>${amanha} 14:00</td><td>Limpeza de pele profunda</td><td><span class="pill-badge">Agendado</span></td><td></td></tr>
+                <tr class="cr-simrow"><td><strong>Renata Dias</strong> <span class="sim-mark">Simulação</span></td><td>(16) 98888-1111</td><td>${sab} 10:00</td><td>Drenagem linfática, sessão 3 de 10</td><td><span class="pill-badge">Confirmado</span></td><td></td></tr>`);
+              destacar(document.querySelector("#table-body tr")); },
+            texto: "A Mariana pediu no WhatsApp uma limpeza de pele para amanhã às 14h. A IA conferiu o horário de funcionamento, confirmou com ela e registrou aqui sozinha, com o procedimento." },
+          { titulo: "Escolha o período", acao: () => destacar(document.getElementById("filter-bar")),
+            texto: "O filtro mostra os horários de hoje, da semana ou do mês. A recepção começa o dia sabendo quem vem." },
+          { titulo: "Horário marcado na recepção", acao: () => destacar(document.getElementById("new-btn")),
+            texto: "Se a cliente ligou ou marcou na recepção, a equipe lança o horário aqui em segundos. Fica tudo numa agenda só, junto com os do WhatsApp." },
+          { titulo: "Quando a cliente chega", acao: () => destacar(document.querySelector("#table-body tr")),
+            texto: "Na chegada, a recepção confirma o comparecimento com um clique, e a pessoa vira cliente da clínica sozinha. Se ela faltar, isso também fica registrado." },
+        ],
+      }, {
         titulo: rest ? "Reservas: a mesa garantida pelo WhatsApp" : "Agendamentos: visitas e horários marcados",
         antes: rest ? "O cliente pede a reserva no WhatsApp. A IA pergunta o dia, o horário e quantas pessoas, e confere se a casa está aberta nesse horário." : "O cliente pede um horário no WhatsApp e a IA confere os horários de funcionamento.",
         faz: rest ? "Lista as reservas com nome, WhatsApp, data, ocasião e número de pessoas, e a situação de cada uma." : "Lista os horários marcados com nome, WhatsApp, data e motivo.",
@@ -246,7 +265,7 @@
           { titulo: rest ? "Quando o cliente chega" : "Quando o cliente vem", acao: () => destacar(document.querySelector("#table-body tr")),
             texto: rest ? "Na chegada, a equipe confirma com um clique e a visita fica registrada no cadastro do cliente. Se a reserva for desmarcada, o horário fica livre para outra pessoa." : "Ao confirmar o comparecimento, o contato vira cliente sozinho." },
         ],
-      };
+      });
     }));
   </script>
 

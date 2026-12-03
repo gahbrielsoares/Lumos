@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Configurações | Lumos</title>
   <link rel="icon" type="image/png" href="img/logo.png">
-  <script src="js/logo.js?v=97" defer></script>
-  <link rel="stylesheet" href="css/styles.css?v=97" />
+  <script src="js/logo.js?v=98" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=98" />
   <style>
     .tabs-group { border:1px solid var(--panel-border); border-radius:14px; padding:12px 14px; display:flex; flex-direction:column; gap:10px; }
     .tabs-group + .tabs-group { margin-top: 6px; }
     .tabs-group-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding-bottom:6px; border-bottom:1px solid var(--panel-border); }
   </style>
-  <script src="js/dialogs.js?v=97"></script>
+  <script src="js/dialogs.js?v=98"></script>
 </head>
 <body>
 
@@ -142,16 +142,16 @@
   </div>
 
   <script type="module">
-    import { requireSession, signOut } from "./js/auth.js?v=97";
-    import { supabase } from "./js/supabaseClient.js?v=97";
-    import { initThemeToggle } from "./js/theme.js?v=97";
-    import { initMobileNav } from "./js/mobileNav.js?v=97";
-    import { renderSidebar, NAV_ITEMS, getDisabledTabs, saveDisabledTabs, getAccess } from "./js/sidebar.js?v=97";
-    import { BUSINESS_TYPES, getBusinessTypeInfo, buildNichePrompt } from "./js/businessTypes.js?v=97";
-    import { listAgents, saveAgent } from "./js/agents.js?v=97";
+    import { requireSession, signOut } from "./js/auth.js?v=98";
+    import { supabase } from "./js/supabaseClient.js?v=98";
+    import { initThemeToggle } from "./js/theme.js?v=98";
+    import { initMobileNav } from "./js/mobileNav.js?v=98";
+    import { renderSidebar, NAV_ITEMS, getDisabledTabs, saveDisabledTabs, getAccess } from "./js/sidebar.js?v=98";
+    import { BUSINESS_TYPES, getBusinessTypeInfo, buildNichePrompt } from "./js/businessTypes.js?v=98";
+    import { listAgents, saveAgent } from "./js/agents.js?v=98";
     import {
       getBusinessConfig, saveBusinessConfig, getBusinessHoursFull, saveBusinessHours, WEEKDAY_LABELS,
-    } from "./js/businessConfig.js?v=97";
+    } from "./js/businessConfig.js?v=98";
 
     await requireSession();
     initThemeToggle();
@@ -298,7 +298,7 @@
 
     document.getElementById("biz-type-save").addEventListener("click", async () => {
       const msg = document.getElementById("biz-type-msg");
-      const { aplicarNicho } = await import("./js/businessConfig.js?v=97");
+      const { aplicarNicho } = await import("./js/businessConfig.js?v=98");
       const { error, info } = await aplicarNicho(bizSelect.value);
 
       if (error) {
@@ -324,7 +324,7 @@
       const list = document.getElementById("prompt-update-list");
 
       // Exemplo do nicho (cardápio do restaurante com mesas, catálogo de materiais)
-      const { EXEMPLO_NICHO, seedExampleCatalog } = await import("./js/simulator.js?v=97");
+      const { EXEMPLO_NICHO, seedExampleCatalog } = await import("./js/simulator.js?v=98");
       const ex = EXEMPLO_NICHO[info.key];
       const { count: qtdProdutos } = await supabase.from("products").select("id", { count: "exact", head: true }).eq("owner_id", await getWorkspaceOwnerIdSafe());
       document.getElementById("exemplo-box").style.display = ex ? "" : "none";
@@ -374,7 +374,7 @@
     }
 
     async function getWorkspaceOwnerIdSafe() {
-      const { getWorkspaceOwnerId } = await import("./js/workspace.js?v=97");
+      const { getWorkspaceOwnerId } = await import("./js/workspace.js?v=98");
       return getWorkspaceOwnerId();
     }
 
@@ -384,14 +384,24 @@
   
     // ================= Simulação para apresentação (só administração) =================
     // Tutoriais guiados: liga e desliga o botão Simular em todas as páginas (vale neste navegador)
-    import("./js/simulacao.js?v=97").then(async ({ podeSimular, definirTutoriais }) => {
+    import("./js/simulacao.js?v=98").then(async ({ podeSimular, definirTutoriais }) => {
       const chk = document.getElementById("tutoriais-check");
       chk.checked = await podeSimular();
       chk.addEventListener("change", () => { definirTutoriais(chk.checked); location.reload(); });
     });
-    import("./js/simulacao.js?v=97").then(({ botaoSimular, destacar }) => botaoSimular(() => {
+    import("./js/simulacao.js?v=98").then(({ botaoSimular, destacar, paraClinica }) => botaoSimular(() => {
       const bloco = (id) => document.getElementById(id)?.closest(".panel-card, section, .settings-card") || document.getElementById(id);
-      return {
+      return paraClinica({
+        titulo: "Configurações: o Lumos com a cara da clínica",
+        antes: "Na implantação, a Lumos configura com a clínica o tipo de negócio, os dados e os horários.",
+        depois: "Os horários e os dados da clínica são usados pela IA no WhatsApp e pela agenda.",
+        passos: {
+          0: { texto: "Escolhendo Clínica, o Lumos se adapta sozinho: aparecem só as abas que uma clínica usa, e o Kanban ganha as etapas de quem marca e comparece. Nada de coisas de outros negócios misturadas." },
+          1: { texto: "O nome e a logo da clínica aparecem nas mensagens e nos relatórios." },
+          2: { texto: "Com os horários, a IA responde se a clínica está aberta e só marca procedimentos dentro do horário de funcionamento." },
+          4: { remover: true },
+        },
+      }, {
         titulo: "Configurações: o Lumos com a cara da casa",
         antes: "Na implantação, a Lumos configura com o dono o tipo de negócio, os dados da loja e os horários.",
         faz: "Ajusta o sistema inteiro para o negócio: as abas, as colunas, os textos e o jeito da IA atender mudam conforme o tipo escolhido.",
@@ -408,7 +418,7 @@
           { titulo: "Impostos e contador", acao: () => destacar(bloco("biz-type")),
             texto: "Os dados fiscais (regime, CNPJ, inscrição estadual e o contato do contador) ficam na aba Contabilidade, em Configuração fiscal. É lá que se escolhe MEI, Simples, Presumido ou Real, e o Lumos ajusta os cálculos." },
         ],
-      };
+      });
     }));
   </script>
 

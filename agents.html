@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Agentes de IA | Lumos</title>
   <link rel="icon" type="image/png" href="img/logo.png">
-  <script src="js/logo.js?v=97" defer></script>
-  <link rel="stylesheet" href="css/styles.css?v=97" />
-  <script src="js/dialogs.js?v=97"></script>
+  <script src="js/logo.js?v=98" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=98" />
+  <script src="js/dialogs.js?v=98"></script>
 </head>
 <body>
 
@@ -227,20 +227,20 @@
   </div>
 
   <script type="module">
-    import { requireSession, signOut } from "./js/auth.js?v=97";
-    import { initThemeToggle } from "./js/theme.js?v=97";
-    import { initMobileNav } from "./js/mobileNav.js?v=97";
-    import { renderSidebar } from "./js/sidebar.js?v=97";
-    import { getBusinessConfig } from "./js/businessConfig.js?v=97";
-    import { getBusinessTypeInfo, buildNichePrompt } from "./js/businessTypes.js?v=97";
+    import { requireSession, signOut } from "./js/auth.js?v=98";
+    import { initThemeToggle } from "./js/theme.js?v=98";
+    import { initMobileNav } from "./js/mobileNav.js?v=98";
+    import { renderSidebar } from "./js/sidebar.js?v=98";
+    import { getBusinessConfig } from "./js/businessConfig.js?v=98";
+    import { getBusinessTypeInfo, buildNichePrompt } from "./js/businessTypes.js?v=98";
     import {
       listAgents, getAgent, createAgent, saveAgent, deleteAgent,
       getAiProviders, saveAiProvider,
       getWhatsappProviderConfig, saveWhatsappProviderConfig,
-    } from "./js/agents.js?v=97";
+    } from "./js/agents.js?v=98";
     import {
       SIM_BUSINESS_TYPES, SIM_PROMPTS, createSimulator, prepareSimulator, activateAgentForNumber,
-    } from "./js/simulator.js?v=97";
+    } from "./js/simulator.js?v=98";
 
     await requireSession();
     initThemeToggle();
@@ -552,10 +552,33 @@
     document.getElementById("copy-webhook").addEventListener("click", () => {
       navigator.clipboard.writeText(document.getElementById("webhook-url").value);
     });
-    import("./js/ajuda.js?v=97").then(({ botaoAjuda }) => botaoAjuda("agents"));
+    import("./js/ajuda.js?v=98").then(({ botaoAjuda }) => botaoAjuda("agents"));
   
     // ================= Simulação para apresentação (só administração) =================
-    import("./js/simulacao.js?v=97").then(({ botaoSimular, destacar, ficticio }) => botaoSimular(() => ({
+    import("./js/simulacao.js?v=98").then(({ botaoSimular, destacar, ficticio, paraClinica }) => botaoSimular(() => paraClinica({
+      titulo: "Agentes: a IA que atende no WhatsApp da clínica",
+      antes: "O número de WhatsApp da clínica é conectado ao Lumos (leva 1 minuto, lendo um QR Code). Os procedimentos, valores e horários vêm das outras abas.",
+      faz: "Cada número tem o seu agente de IA, que atende 24 horas: tira dúvidas sobre os procedimentos, informa valores e marca horários, sempre no tom da clínica e sem dar orientação de saúde.",
+      depois: "As conversas viram contatos no Kanban e em Clientes, e os horários marcados vão para Agendamentos.",
+      passos: {
+        0: { titulo: "Um agente para o WhatsApp da clínica", acao: () => {
+            const c = ficticio("#agents-list", `<div class="hub-card cr-simrow"><div class="hub-icon">🤖</div><div class="hub-body">
+              <div class="hub-title-row"><div class="hub-title">Atendente da Clínica Essência <span class="sim-mark">Simulação</span></div><span class="pill-badge stage-vendido">Ativo</span></div>
+              <p class="hub-sub">WhatsApp (16) 99999-0000 · atende 24 horas · tom acolhedor e profissional</p></div></div>`);
+            destacar(c); },
+          texto: "Este é o atendente da clínica, ligado ao WhatsApp da recepção. Ele responde a qualquer hora, inclusive à noite e no fim de semana, quando a recepção está fechada." },
+        1: { acao: () => {
+            const c = ficticio("#agents-list", `<div class="sim-chat cr-simrow" style="margin-top:12px;">
+              <div class="b c">Oi! Vi o Instagram de vocês. Quanto custa a limpeza de pele?</div>
+              <div class="b ia">Oi! Que bom que você chamou 😊 A limpeza de pele profunda leva cerca de 1h20 e custa R$ 180,00. Quer marcar um horário?</div>
+              <div class="b c">Quero, de preferência quinta à tarde</div>
+              <div class="b ia">Na quinta atendemos das 9h às 19h. Qual horário fica melhor para você?</div>
+              <div class="b c">14h</div>
+              <div class="b ia">Prontinho, Mariana! ✅ Sua limpeza de pele ficou marcada para quinta, às 14h. Qualquer dúvida sobre o procedimento, a nossa equipe te responde por aqui.</div></div>`, "beforeend");
+            destacar(c); },
+          texto: "Um exemplo de atendimento: a IA informa o valor e a duração, combina o horário dentro do funcionamento da clínica e marca na agenda. Dúvidas de saúde ela passa para a equipe: nunca dá diagnóstico nem orientação clínica." },
+      },
+    }, {
       titulo: "Agentes: a IA que atende no WhatsApp da casa",
       antes: "O número de WhatsApp da loja é conectado ao Lumos (leva 1 minuto, lendo um QR Code). O cardápio e os horários vêm das outras abas.",
       faz: "Cada número tem o seu agente de IA, que atende 24 horas: responde dúvidas, mostra o cardápio, anota pedidos e reservas e fecha a conta, sempre no jeito da casa.",

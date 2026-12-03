@@ -2500,6 +2500,23 @@ Sem SQL. Atualize a Edge Function **`orders`** (ação `delivery_manual` e aviso
 - **Link do entregador**: além de Copiar, mostra o **QR Code** (o entregador aponta a câmera) e **Abrir no meu WhatsApp**
   (mensagem pronta no WhatsApp de quem está usando), sem depender do agente conectado.
 
+## 57. Vendas de balcão sem contato vinculado (correção do PDV)
+
+No **SQL Editor**:
+
+```sql
+-- O PDV grava vendas de balcão sem um contato do WhatsApp vinculado. Sem esta linha, toda venda pelo PDV dá erro.
+alter table public.sales_orders alter column lead_id drop not null;
+```
+
+Sem Edge Functions para atualizar.
+
+## Conta de demonstração por nicho
+
+- `docs/conta-demo-estetica.sql`: cria (ou zera e recria) a conta `demo.estetica@lumos.tec.br` com dados de clínica de estética
+  e as simulações ligadas (`profiles.plano = 'demonstracao'`). Crie antes o usuário em Authentication, com "Auto Confirm User".
+- Nas contas de nicho **clínica**, as simulações de cada tela usam exemplos de clínica (procedimentos, agenda, recepção).
+
 ## Status atual
 
 Concluído: autenticação e controle de acesso (admin/cliente/user), catálogo de

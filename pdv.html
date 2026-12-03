@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PDV e Caixa | Lumos</title>
   <link rel="icon" type="image/png" href="img/logo.png">
-  <script src="js/logo.js?v=97" defer></script>
-  <link rel="stylesheet" href="css/styles.css?v=97" />
-  <script src="js/dialogs.js?v=97"></script>
+  <script src="js/logo.js?v=98" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=98" />
+  <script src="js/dialogs.js?v=98"></script>
   <style>
     .pdv { display:grid; grid-template-columns: minmax(0,1fr) 380px; gap:18px; margin-top:16px; align-items:start; }
     .pdv-busca { width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--panel-border); background:var(--panel-card); color:var(--panel-text); font-size:15px; font-family:var(--panel-font-body); }
@@ -79,14 +79,14 @@
   </div>
 
   <script type="module">
-    import { requireSession, signOut } from "./js/auth.js?v=97";
-    import { initThemeToggle } from "./js/theme.js?v=97";
-    import { initMobileNav } from "./js/mobileNav.js?v=97";
-    import { renderSidebar } from "./js/sidebar.js?v=97";
-    import { supabase } from "./js/supabaseClient.js?v=97";
-    import { brl, esc, ownerId, modal, onlyDigits, produtosParaVenda } from "./js/erp.js?v=97";
-    import { nichoAtual, doOutroNicho } from "./js/nicho.js?v=97";
-    import { criarCaixa } from "./js/caixaTela.js?v=97";
+    import { requireSession, signOut } from "./js/auth.js?v=98";
+    import { initThemeToggle } from "./js/theme.js?v=98";
+    import { initMobileNav } from "./js/mobileNav.js?v=98";
+    import { renderSidebar } from "./js/sidebar.js?v=98";
+    import { supabase } from "./js/supabaseClient.js?v=98";
+    import { brl, esc, ownerId, modal, onlyDigits, produtosParaVenda } from "./js/erp.js?v=98";
+    import { nichoAtual, doOutroNicho } from "./js/nicho.js?v=98";
+    import { criarCaixa } from "./js/caixaTela.js?v=98";
 
     await requireSession();
     initThemeToggle();
@@ -98,7 +98,7 @@
     const $ = (id) => document.getElementById(id);
 
     // ---------- Caixa do turno (barra no topo) ----------
-    const { getMyAccess } = await import("./js/workspace.js?v=97");
+    const { getMyAccess } = await import("./js/workspace.js?v=98");
     const acesso = await getMyAccess().catch(() => ({}));
     const { data: u } = navigator.onLine ? await supabase.auth.getUser() : { data: null };
     const eu = { id: u?.user?.id || null, nome: acesso?.member?.nome || u?.user?.email || "Responsável" };
@@ -270,12 +270,49 @@
     $("busca").focus();
 
     // ================= Simulação para apresentação (tutoriais ligados em Configurações) =================
-    import("./js/simulacao.js?v=97").then(({ botaoSimular, destacar, ficticio, trocar, esconder }) => botaoSimular(() => {
+    import("./js/simulacao.js?v=98").then(({ botaoSimular, destacar, ficticio, trocar, esconder, paraClinica }) => botaoSimular(() => {
       const agora = Date.now();
       const VENDAS = [["pix", 94.6], ["dinheiro", 80], ["credito", 120], ["dinheiro", 45]].map(([metodo, v]) => ({ pagamento: { metodo, valor_cobrado: v } }));
       const SANGRIA = { tipo: "sangria", valor: 100, motivo: "cofre", por_nome: "Carla (caixa)", created_at: new Date(agora - 3600e3).toISOString() };
       const barra = document.getElementById("caixa-barra");
-      return {
+      return paraClinica({
+      titulo: "PDV e Caixa: a recepção da clínica numa tela só",
+      antes: "Os procedimentos e os produtos vêm da aba Serviços e produtos, com o preço. Os pagamentos feitos pelo link do WhatsApp também entram no caixa do turno.",
+      faz: "Abre o caixa com o troco, registra o pagamento dos atendimentos e a venda de produtos na recepção, as sangrias, e fecha o turno conferindo cada forma de pagamento.",
+      depois: "Sozinho: o estoque dos produtos baixa, a venda entra no Financeiro e o fechamento vira um relatório que ninguém altera.",
+      passos: {
+        0: { texto: "Começo do dia: a Camila, da recepção, informa os R$ 100,00 de troco que ficam na gaveta e abre o caixa. Enquanto o caixa está fechado, o PDV não deixa vender: assim nenhum pagamento fica fora do turno." },
+        1: { texto: "Com o caixa aberto, a barra mostra o turno: o total recebido, quantas vendas e quanto deveria ter de dinheiro na gaveta. O pacote que a Renata pagou pelo link do WhatsApp já entrou aqui sozinho." },
+        2: { titulo: "Procedimentos e produtos na tela", acao: () => {
+            esconder(document.querySelector("#grid .pdv-vazio"));
+            ficticio("#grid", `<button class="pdv-prod cr-simrow"><span class="n">Limpeza de pele profunda <span class="sim-mark">Simulação</span></span><span class="p">R$ 180,00</span></button>
+              <button class="pdv-prod cr-simrow"><span class="n">Protetor solar FPS 50 <span class="sim-mark">Simulação</span></span><span class="p">R$ 89,90</span></button>
+              <button class="pdv-prod cr-simrow"><span class="n">Sérum vitamina C <span class="sim-mark">Simulação</span></span><span class="p">R$ 129,90</span></button>`);
+            destacar(document.getElementById("grid")); },
+          texto: "Os procedimentos e os produtos aparecem com o preço, separados por categoria. Dá para buscar pelo nome e apertar Enter para adicionar o primeiro da lista." },
+        3: { acao: () => {
+            esconder(document.querySelector("#itens .pdv-vazio"));
+            ficticio("#itens", `<div class="pdv-it"><span>Limpeza de pele profunda</span><span class="q"><b>1</b></span><span class="v">R$ 180,00</span></div><div class="pdv-it"><span>Protetor solar FPS 50</span><span class="q"><b>1</b></span><span class="v">R$ 89,90</span></div>`);
+            trocar("#subtotal", "R$ 269,90"); trocar("#total", "R$ 269,90"); destacar(document.getElementById("cart")); },
+          texto: "A Mariana fez a limpeza de pele e levou um protetor solar: R$ 269,90. O preço vem sempre do cadastro, então ninguém altera o valor na hora da venda." },
+        4: { acao: () => {
+            document.getElementById("box-dinheiro").style.display = "";
+            document.querySelectorAll("#formas button").forEach((b) => b.classList.toggle("on", b.dataset.f === "dinheiro"));
+            trocar("#troco", "R$ 30,10"); destacar(document.getElementById("box-dinheiro")); },
+          texto: "Ela paga R$ 300,00 em dinheiro e o troco de R$ 30,10 aparece na hora. Em Pix ou cartão, é só tocar na forma de pagamento." },
+        5: { titulo: "CPF da cliente", texto: "Se a cliente pedir o CPF no comprovante do produto, é só digitar aqui." },
+        6: { acao: () => {
+            ficticio(document.body, `<div class="modal-backdrop" style="display:flex; z-index:940;"><div class="modal-box" style="max-width:420px; pointer-events:none;"><span class="sim-mark">Simulação</span>
+              <h3 style="font-size:19px; margin-top:6px;">Venda #2053 registrada ✓</h3><div style="font-size:30px; font-weight:800; margin:10px 0;">R$ 269,90</div>
+              <p style="font-size:17px;">Troco: <b>R$ 30,10</b></p><p class="settings-hint" style="margin-top:8px;">Caixa, estoque e financeiro já atualizados.</p></div></div>`, "beforeend"); },
+          texto: "Pronto: a venda foi registrada, o protetor solar saiu do estoque e o pagamento já aparece no caixa do turno e no Financeiro." },
+        7: { acao: () => {
+            document.querySelectorAll(".modal-backdrop[data-sim-tmp]").forEach((x) => x.remove());
+            destacar(caixaTurno.mostrarFicticio({ aberto: true, vendasFake: [...VENDAS, { pagamento: { metodo: "dinheiro", valor_cobrado: 269.9 } }], movsFake: [{ ...SANGRIA, por_nome: "Camila (recepção)" }] })); },
+          texto: "No meio do dia, a Camila tirou R$ 100,00 da gaveta para o cofre e registrou a sangria aqui mesmo. O dinheiro esperado na gaveta já foi recalculado." },
+        8: { texto: "No fim do dia, a Camila conta a gaveta e confere cartão e Pix. Faltaram R$ 2,00, e a diferença aparece na hora. O fechamento vira um relatório para imprimir e assinar, que ninguém altera depois, nem o dono." },
+      },
+    }, {
       titulo: "PDV e Caixa: o turno inteiro numa tela só",
       antes: "O cardápio vem da aba Produtos, com preço e foto. As vendas das mesas, do delivery e do WhatsApp também entram no caixa do turno.",
       faz: "Abre o caixa com o troco, vende no balcão com troco e CPF na nota, registra sangrias e fecha o turno conferindo cada forma de pagamento.",
@@ -322,7 +359,7 @@
           texto: "No fim do turno, a Carla conta a gaveta e confere cartão e Pix. Faltaram R$ 2,00, e a diferença aparece na hora. O fechamento vira um relatório para imprimir e assinar, que ninguém altera depois, nem o dono." },
       ],
       limpar: () => { document.getElementById("box-dinheiro").style.display = forma === "dinheiro" ? "" : "none"; document.querySelectorAll("#formas button").forEach((b) => b.classList.toggle("on", b.dataset.f === forma)); caixaTurno.carregar(); contas(); },
-      };
+      });
     }));
   </script>
 </body>

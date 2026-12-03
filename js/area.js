@@ -3,10 +3,10 @@
 // Barra no estilo dock (Lumos, CRM, ERP e as páginas abertas), painéis com os ícones de cada grupo,
 // páginas abertas como janelas (alternar sem perder o que estava na tela) e favoritos na área de trabalho.
 // =====================================================================
-import { requireSession, signOut } from "./auth.js?v=97";
-import { alternarTema } from "./theme.js?v=97";
-import { itensDoMenu, barraModoDemo, prepararModoOffline } from "./sidebar.js?v=97";
-import { supabase } from "./supabaseClient.js?v=97";
+import { requireSession, signOut } from "./auth.js?v=98";
+import { alternarTema } from "./theme.js?v=98";
+import { itensDoMenu, barraModoDemo, prepararModoOffline } from "./sidebar.js?v=98";
+import { supabase } from "./supabaseClient.js?v=98";
 
 const MAX_JANELAS = 8;
 const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

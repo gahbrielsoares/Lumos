@@ -1,5 +1,5 @@
-import { supabase } from "./supabaseClient.js?v=97";
-import { getWorkspaceOwnerId } from "./workspace.js?v=97";
+import { supabase } from "./supabaseClient.js?v=98";
+import { getWorkspaceOwnerId } from "./workspace.js?v=98";
 
 // =====================================================================
 // Integrações da loja (pagamento, frete, estoque, nota fiscal, regras de

@@ -32,6 +32,7 @@ Nenhum teste usa o banco de verdade: todos usam um banco falso em memória.
 - `baixa_estoque`: baixa dos insumos pela ficha técnica, com a perda, sem baixar em dobro.
 
 **Navegador (`tests/navegador`)**
+- `tutoriais_clinica`: as simulações no nicho clínica, sem nenhum termo de restaurante ou de outra loja.
 - `tutoriais_paginas` e `tutoriais_com_dados`: todos os tutoriais (Simular) rodam do começo ao fim sem gravar nada.
 - `pdv_venda`, `pdv_com_caixa`, `pdv_sem_internet`, `aviso_sem_internet`: o PDV e o caixa do turno.
 - `compra_lista`, `compra_conectada`: compra com insumos, custo médio e resumo.

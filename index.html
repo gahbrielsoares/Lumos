@@ -196,7 +196,7 @@
       <div class="wrap">
         <div class="frentes-cab"><h2 class="t-sec">Três frentes. Um sistema só.</h2></div>
         <div class="tres">
-          <div class="frente f-at"><div class="ic">💬</div><h3>Atendimento</h3><ul><li>IA no WhatsApp, 24 horas</li><li>Pedidos, orçamentos e agendamentos</li><li>Link de pagamento com o valor certo</li><li>Lembretes e retorno automático</li></ul></div>
+          <div class="frente f-at"><div class="ic">💬</div><h3>Atendimento</h3><ul><li>IA no WhatsApp, 24 horas</li><li>Pedidos, orçamentos e agendamentos</li><li>Link de pagamento com o valor certo</li><li>Retoma sozinho quem parou de responder</li></ul></div>
           <div class="frente f-crm"><div class="ic">👥</div><h3>CRM</h3><ul><li>Cada cliente num quadro, por etapa</li><li>Histórico de conversas e compras</li><li>Quem sumiu e quem volta sempre</li><li>Painel com os números do mês</li></ul></div>
           <div class="frente f-erp"><div class="ic">📦</div><h3>ERP</h3><ul><li>Estoque que baixa sozinho</li><li>Compras, financeiro e caixa</li><li>Nota fiscal automática</li><li>Contabilidade pronta para o contador</li></ul></div>
         </div>
@@ -207,7 +207,7 @@
     <section class="todos claro" id="mais">
       <div class="wrap">
         <div class="mosaico">
-          <div class="bloco b-largo b-escuro"><h3>Montado para o seu nicho</h3><p>Restaurante ganha mesas, cozinha e delivery. Loja ganha orçamentos e estoque. Clínica e salão ganham agenda e lembretes. Você não vê o que não usa.</p></div>
+          <div class="bloco b-largo b-escuro"><h3>Montado para o seu nicho</h3><p>Restaurante ganha mesas, cozinha e delivery. Loja ganha orçamentos e estoque. Clínica e salão ganham agenda e retomada automática de quem some. Você não vê o que não usa.</p></div>
           <div class="bloco b-estreito b-chama"><h3>Ajustes sob medida</h3><p>O que o seu negócio pedir, a gente ajusta.</p></div>
           <div class="bloco b-medio"><h3>Cada um no seu acesso</h3><p>Equipe, entregador e até o seu contador entram com o próprio login e veem só o que precisam.</p></div>
           <div class="bloco b-medio"><h3>Aprende fazendo</h3><p>Cada tela tem um tutorial guiado com exemplos, para a equipe aprender sem medo.</p></div>
@@ -268,22 +268,22 @@
           tela: ["Estoque", linha("Porcelanato Calacata 90x90", "−22 cx", "menos") + linha("Saldo em estoque", "148 cx") + linha("Recebido no financeiro", "R$ 4.416,00", "ok") + linha("Nota fiscal", "NF-e 1287", "ok")] },
       ] },
       clinica: { nome: "Clínica Bem-Estar", etapas: [
-        { leg: "A cliente marca pelo WhatsApp", msgs: [["c", "Oi! Queria marcar uma limpeza de pele"], ["ia", "Oi! 😊 Tenho horário na quinta às 14h ou na sexta às 10h. Qual fica melhor pra você?"], ["c", "Quinta às 14h"], ["ia", "Prontinho! ✅ Limpeza de pele marcada para quinta, às 14h. Te mando um lembrete na véspera."]],
-          tela: ["Agendamentos", linha("Quinta, 14:00 · Marina", "Limpeza de pele", "ok") + linha("Quinta, 15:30 · Paula", "Avaliação") + linha("Sexta, 10:00 · livre", "")] },
+        { leg: "A cliente marca pelo WhatsApp", msgs: [["c", "Oi! Quanto custa a limpeza de pele?"], ["ia", "Oi! 😊 A limpeza de pele profunda leva cerca de 1h20 e custa R$ 180,00. Quer marcar um horário?"], ["c", "Quero! Quinta às 14h dá?"], ["ia", "Prontinho, Marina! ✅ Limpeza de pele marcada para quinta, às 14h."]],
+          tela: ["Agendamentos", linha("Quinta, 14:00 · Marina", "Limpeza de pele", "ok") + linha("Quinta, 15:30 · Paula", "Drenagem linfática")] },
         { leg: "Ela entra no quadro de clientes", msgs: [],
           tela: ["Kanban", `<div class="colunas">${col("Novo contato")}${col("Consulta agendada", card("Marina", "Quinta, 14h · Limpeza de pele"), true)}${col("Compareceu")}</div>`] },
-        { leg: "Lembrete automático na véspera", msgs: [["ia", "Oi, Marina! Passando pra lembrar da sua limpeza de pele amanhã às 14h. 😊 Posso confirmar?"], ["c", "Confirmado!"]],
-          tela: ["Kanban", `<div class="colunas">${col("Novo contato")}${col("Consulta agendada", card("Marina", "✓ Confirmou o horário"), true)}${col("Compareceu")}</div>`] },
-        { leg: "Atendida e no histórico", msgs: [["ia", "Obrigada pela visita, Marina! 💛 Qualquer dúvida sobre os cuidados, é só chamar aqui."]],
-          tela: ["Kanban", `<div class="colunas">${col("Consulta agendada")}${col("Compareceu", card("Marina", "Limpeza de pele · R$ 180,00"), true)}${col("Retorno")}</div>`] },
+        { leg: "Quem some, a IA retoma a conversa", msgs: [["ia", "Oi, Renata! Vi que você perguntou do pacote de drenagem. Ainda tem interesse? Posso te ajudar a marcar a primeira sessão. 😊"], ["c", "Tenho sim! Sexta de manhã dá?"]],
+          tela: ["Kanban", `<div class="colunas">${col("Conversando")}${col("Follow up", card("Renata", "Pacote de drenagem"), true)}${col("Consulta agendada")}</div>`] },
+        { leg: "Atendida, paga e no histórico", msgs: [],
+          tela: ["Kanban", `<div class="colunas">${col("Consulta agendada")}${col("Compareceu", card("Marina", "Limpeza de pele · R$ 180,00"), true)}${col("Follow up")}</div>`] },
       ] },
       salao: { nome: "Barbearia do Zé", etapas: [
-        { leg: "O cliente agenda pelo WhatsApp", msgs: [["c", "Fala! Tem horário pra corte e barba hoje?"], ["ia", "Tem sim! 💈 Às 18h com o Zé ou às 19h com o Léo. Qual prefere?"], ["c", "18h com o Zé"], ["ia", "Fechado! ✅ Corte e barba hoje às 18h com o Zé. Te espero!"]],
-          tela: ["Agendamentos", linha("Hoje, 18:00 · Rafael", "Corte e barba · Zé", "ok") + linha("Hoje, 19:00 · livre", "Léo") + linha("Hoje, 19:30 · Bruno", "Corte · Zé")] },
-        { leg: "Lembrete uma hora antes", msgs: [["ia", "Opa, Rafael! Seu horário é daqui a 1 hora, às 18h com o Zé. Te espero! 💈"]],
+        { leg: "O cliente agenda pelo WhatsApp", msgs: [["c", "Fala! Tem horário pra corte e barba hoje?"], ["ia", "Tem sim! 💈 Hoje atendemos até as 20h. Que horário fica bom pra você?"], ["c", "18h"], ["ia", "Fechado! ✅ Corte e barba hoje às 18h. Te espero!"]],
+          tela: ["Agendamentos", linha("Hoje, 18:00 · Rafael", "Corte e barba", "ok") + linha("Hoje, 19:30 · Bruno", "Corte")] },
+        { leg: "Ele entra no quadro de clientes", msgs: [],
           tela: ["Kanban", `<div class="colunas">${col("Novo contato")}${col("Agendado", card("Rafael", "Hoje, 18h · Corte e barba"), true)}${col("Atendido")}</div>`] },
-        { leg: "Atendido, pago e no caixa", msgs: [["ia", "Valeu pela visita, Rafael! 🙌 Daqui a 3 semanas te chamo pra marcar o próximo."]],
-          tela: ["Caixa", linha("Corte e barba · Rafael", "R$ 70,00", "ok") + linha("Pago no", "Pix") + linha("Próximo retorno", "em 3 semanas")] },
+        { leg: "Atendido, pago e no caixa", msgs: [],
+          tela: ["Caixa", linha("Corte e barba · Rafael", "R$ 70,00", "ok") + linha("Pago no", "Pix") + linha("Lançado no financeiro", "R$ 70,00", "ok")] },
       ] },
     };
 

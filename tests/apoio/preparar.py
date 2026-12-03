@@ -40,6 +40,7 @@ def npm(pacote, arquivo, destino):
 npm("xlsx@0.18.5", "dist/xlsx.full.min.js", os.path.join(LIBS, "xlsx.full.min.js"))
 npm("node-forge@1.3.1", "dist/forge.min.js", os.path.join(LIBS, "forge.min.js"))
 npm("qrcodejs@1.0.0", "qrcode.min.js", os.path.join(LIBS, "qrcode.min.js"))
+npm("chart.js@4.4.4", "dist/chart.umd.js", os.path.join(LIBS, "chart.umd.js"))
 
 cert = os.path.join(LIBS, "cert")
 if not os.path.exists(os.path.join(cert, "moderno.pfx")):
