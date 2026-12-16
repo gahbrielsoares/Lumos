@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Relatórios | Lumos</title>
   <link rel="icon" type="image/png" href="img/logo.png">
-  <script src="js/logo.js?v=98" defer></script>
-  <link rel="stylesheet" href="css/styles.css?v=98" />
+  <script src="js/logo.js?v=99" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=99" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
-  <script src="js/dialogs.js?v=98"></script>
+  <script src="js/dialogs.js?v=99"></script>
 </head>
 <body>
 
@@ -75,12 +75,12 @@
   </div>
 
   <script type="module">
-    import { requireSession, signOut } from "./js/auth.js?v=98";
-    import { initThemeToggle } from "./js/theme.js?v=98";
-    import { initMobileNav } from "./js/mobileNav.js?v=98";
-    import { renderSidebar } from "./js/sidebar.js?v=98";
-    import { supabase } from "./js/supabaseClient.js?v=98";
-    import { brl, esc, num, todayISO, fmtDate, addDaysISO, monthRange, ownerId, moverEstoque, modal } from "./js/erp.js?v=98";
+    import { requireSession, signOut } from "./js/auth.js?v=99";
+    import { initThemeToggle } from "./js/theme.js?v=99";
+    import { initMobileNav } from "./js/mobileNav.js?v=99";
+    import { renderSidebar } from "./js/sidebar.js?v=99";
+    import { supabase } from "./js/supabaseClient.js?v=99";
+    import { brl, esc, num, todayISO, fmtDate, addDaysISO, monthRange, ownerId, moverEstoque, modal } from "./js/erp.js?v=99";
 
     await requireSession();
     initThemeToggle();
@@ -171,7 +171,7 @@
     load();
   
     // ================= Simulação para apresentação (só administração) =================
-    import("./js/simulacao.js?v=98").then(({ botaoSimular, destacar, ficticio, trocar, paraClinica }) => botaoSimular(() => paraClinica({
+    import("./js/simulacao.js?v=99").then(({ botaoSimular, destacar, ficticio, trocar, paraClinica }) => botaoSimular(() => paraClinica({
       titulo: "Relatórios: quanto a clínica fatura e quanto sobra",
       antes: "As vendas pagas, o custo dos produtos vendidos e as despesas lançadas no Financeiro.",
       faz: "Mostra o faturamento, o ticket médio, o lucro bruto, as despesas e o resultado do período, os procedimentos mais vendidos e as formas de pagamento.",

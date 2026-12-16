@@ -1,4 +1,4 @@
-import { supabase } from "./supabaseClient.js?v=98";
+import { supabase } from "./supabaseClient.js?v=99";
 
 // ---------- Cadastro ----------
 export async function signUp({ name, email, password, nicho }) {
@@ -103,6 +103,11 @@ export async function redirectAfterLogin() {
 
   const { profile, falhou } = await lerPerfil(user.id);
   if (falhou) { avisoInstabilidade(); return; }
+
+  // Entrou pelo Laboratório: volta para lá (só o administrador)
+  let voltar = null;
+  try { voltar = sessionStorage.getItem("lumos:voltar"); sessionStorage.removeItem("lumos:voltar"); } catch (_) { /* sem storage */ }
+  if (voltar === "laboratorio.html" && profile?.role === "admin") { window.location.href = "laboratorio.html"; return; }
 
   if (["admin", "suporte", "cliente"].includes(profile?.role)) {
     window.location.href = "inicio.html";

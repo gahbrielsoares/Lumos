@@ -1,5 +1,5 @@
-import { supabase } from "./supabaseClient.js?v=98";
-import { getWorkspaceOwnerId } from "./workspace.js?v=98";
+import { supabase } from "./supabaseClient.js?v=99";
+import { getWorkspaceOwnerId } from "./workspace.js?v=99";
 
 export async function countTodayAppointments(agentId) {
   const start = new Date();

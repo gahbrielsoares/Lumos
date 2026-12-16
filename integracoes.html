@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Integrações | Lumos</title>
   <link rel="icon" type="image/png" href="img/logo.png">
-  <script src="js/logo.js?v=98" defer></script>
-  <link rel="stylesheet" href="css/styles.css?v=98" />
+  <script src="js/logo.js?v=99" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=99" />
   <style>
     .int-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; margin-top: 24px; }
     .int-grid .hub-card { cursor: pointer; transition: border-color .2s ease, transform .2s ease; }
@@ -29,7 +29,7 @@
     .int-table .row-del { background: none; border: none; color: #B94040; cursor: pointer; font-size: 18px; padding: 4px 8px; }
     .secret-saved { font-size: 12px; color: #7FBF8A; margin-top: 6px; }
   </style>
-  <script src="js/dialogs.js?v=98"></script>
+  <script src="js/dialogs.js?v=99"></script>
 </head>
 <body>
 
@@ -76,15 +76,15 @@
   </div>
 
   <script type="module">
-    import { requireSession, signOut } from "./js/auth.js?v=98";
-    import { initThemeToggle } from "./js/theme.js?v=98";
-    import { initMobileNav } from "./js/mobileNav.js?v=98";
-    import { renderSidebar } from "./js/sidebar.js?v=98";
-    import { esc } from "./js/erp.js?v=98";
-    import { getBusinessConfig } from "./js/businessConfig.js?v=98";
+    import { requireSession, signOut } from "./js/auth.js?v=99";
+    import { initThemeToggle } from "./js/theme.js?v=99";
+    import { initMobileNav } from "./js/mobileNav.js?v=99";
+    import { renderSidebar } from "./js/sidebar.js?v=99";
+    import { esc } from "./js/erp.js?v=99";
+    import { getBusinessConfig } from "./js/businessConfig.js?v=99";
     import {
       INTEGRATIONS, getIntegrationDef, listIntegrations, getIntegration, saveIntegration,
-    } from "./js/integrations.js?v=98";
+    } from "./js/integrations.js?v=99";
 
     await requireSession();
     initThemeToggle();
@@ -313,12 +313,12 @@
     });
     // Ajuda: o que a loja precisa passar (lista geral ou da integração aberta)
     {
-      const { botaoAjuda } = await import("./js/ajuda.js?v=98");
+      const { botaoAjuda } = await import("./js/ajuda.js?v=99");
       botaoAjuda(new URLSearchParams(location.search).get("tipo") || "integracoes");
     }
   
     // ================= Simulação para apresentação (só administração) =================
-    import("./js/simulacao.js?v=98").then(({ botaoSimular, destacar, paraClinica }) => botaoSimular(() => {
+    import("./js/simulacao.js?v=99").then(({ botaoSimular, destacar, paraClinica }) => botaoSimular(() => {
       const card = (txt) => [...document.querySelectorAll("#int-list .hub-card")].find((c) => c.textContent.includes(txt));
       return paraClinica({
         antes: "A clínica já usa outros serviços: conta para receber pagamentos, sistema de estoque.",

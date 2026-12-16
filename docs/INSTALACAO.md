@@ -2511,6 +2511,36 @@ alter table public.sales_orders alter column lead_id drop not null;
 
 Sem Edge Functions para atualizar.
 
+## 58. Laboratório (espaço pessoal do administrador)
+
+No **SQL Editor**:
+
+```sql
+-- ===== Laboratório (espaço pessoal do administrador: anotações, links, ideias e experimentos) =====
+create table if not exists public.lab_itens (
+  id uuid default gen_random_uuid() primary key,
+  owner_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  titulo text not null check (length(titulo) between 1 and 200),
+  tipo text not null default 'anotacao' check (tipo in ('anotacao', 'link', 'ideia', 'experimento')),
+  conteudo text,
+  link text,
+  tags text[] not null default '{}',
+  fixado boolean not null default false,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+create index if not exists lab_itens_owner on public.lab_itens (owner_id, fixado desc, updated_at desc);
+alter table public.lab_itens enable row level security;
+-- Só o próprio dono lê e escreve, e só quem é administrador da Lumos
+drop policy if exists "Laboratorio: so o administrador dono" on public.lab_itens;
+create policy "Laboratorio: so o administrador dono" on public.lab_itens for all
+  using (auth.uid() = owner_id and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'))
+  with check (auth.uid() = owner_id and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'));
+```
+
+Sem Edge Functions. A página `laboratorio.html` (link no rodapé do site) só abre para a conta de administrador. As anotações,
+links, ideias e experimentos ficam na tabela `lab_itens`, que só o próprio administrador lê e grava.
+
 ## Conta de demonstração por nicho
 
 - `docs/conta-demo-estetica.sql`: cria (ou zera e recria) a conta `demo.estetica@lumos.tec.br` com dados de clínica de estética

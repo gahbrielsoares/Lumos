@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Laboratório | Lumos</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" type="image/png" href="img/logo.png" />
+  <style>
+    :root {
+      --fundo: #000; --cartao: #111114; --cartao2: #18181C; --linha: rgba(255,255,255,.1); --texto: #F5F5F7; --suave: #A1A1A6;
+      --ouro: #E8B95A; --chama: linear-gradient(135deg, #F0C66B 0%, #E39A3B 55%, #C7612E 100%);
+      --fonte: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--fundo); color: var(--texto); font-family: var(--fonte); -webkit-font-smoothing: antialiased; line-height: 1.47; letter-spacing: -0.01em; min-height: 100vh; }
+    body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background: radial-gradient(60% 50% at 85% 0%, rgba(227,154,59,.18), transparent 60%), radial-gradient(50% 50% at 0% 100%, rgba(76,110,170,.18), transparent 60%); }
+    a { color: inherit; }
+    .wrap { width: min(1080px, calc(100% - 36px)); margin: 0 auto; position: relative; z-index: 1; }
+    :focus-visible { outline: 3px solid var(--ouro); outline-offset: 3px; border-radius: 8px; }
+
+    .topo { position: sticky; top: 0; z-index: 20; background: rgba(0,0,0,.72); backdrop-filter: saturate(1.8) blur(20px); -webkit-backdrop-filter: saturate(1.8) blur(20px); border-bottom: 1px solid var(--linha); }
+    .topo .wrap { display: flex; align-items: center; gap: 16px; height: 52px; }
+    .marca { display: flex; align-items: center; gap: 8px; font-weight: 600; text-decoration: none; }
+    .marca img { width: 24px; height: 24px; }
+    .marca span { color: var(--suave); font-weight: 500; }
+    .topo nav { margin-left: auto; display: flex; gap: 18px; font-size: 13px; }
+    .topo nav a, .topo nav button { color: var(--suave); text-decoration: none; background: none; border: 0; font: inherit; cursor: pointer; padding: 0; }
+    .topo nav a:hover, .topo nav button:hover { color: var(--texto); }
+
+    .cab { padding: 64px 0 28px; }
+    .cab h1 { font-size: clamp(40px, 7vw, 72px); line-height: 1.03; font-weight: 700; letter-spacing: -0.035em; margin: 0; }
+    .cab p { font-size: clamp(17px, 2vw, 21px); color: var(--suave); margin: 14px 0 0; max-width: 46ch; }
+
+    .barra { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 22px; }
+    .busca { flex: 1 1 240px; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 14px; height: 44px; border-radius: 999px; background: var(--cartao2); border: 1px solid var(--linha); }
+    .busca input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: var(--texto); font: 15px var(--fonte); }
+    .filtros { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filtro { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--linha); background: var(--cartao); color: var(--suave); font: 600 13.5px var(--fonte); cursor: pointer; }
+    .filtro[aria-pressed="true"] { background: var(--texto); color: #000; border-color: var(--texto); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 20px; border-radius: 999px; border: 0; cursor: pointer; font: 600 15px var(--fonte); text-decoration: none; }
+    .btn-chama { background: var(--chama); color: #1A0F02; }
+    .btn-linha { background: transparent; color: var(--texto); box-shadow: inset 0 0 0 1px var(--linha); }
+    .btn-perigo { background: transparent; color: #FF6B6B; box-shadow: inset 0 0 0 1px rgba(255,107,107,.4); }
+    .btn:disabled { opacity: .5; cursor: default; }
+
+    .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; padding-bottom: 80px; }
+    .item { text-align: left; background: var(--cartao); border: 1px solid var(--linha); border-radius: 20px; padding: 18px; cursor: pointer; color: var(--texto); font-family: var(--fonte);
+      display: flex; flex-direction: column; gap: 8px; min-height: 150px; transition: transform .2s, border-color .2s; }
+    .item:hover { transform: translateY(-2px); border-color: rgba(232,185,90,.45); }
+    .item .linha1 { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--suave); }
+    .item .linha1 b { font-size: 18px; }
+    .item .linha1 .pino { margin-left: auto; color: var(--ouro); }
+    .item h3 { font-size: 18px; letter-spacing: -0.015em; margin: 0; line-height: 1.25; }
+    .item p { margin: 0; color: var(--suave); font-size: 14px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
+    .item .rodape { margin-top: auto; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--suave); }
+    .tag { padding: 2px 9px; border-radius: 999px; background: rgba(255,255,255,.08); font-size: 12px; color: var(--texto); }
+    .vazio, .aviso { text-align: center; color: var(--suave); padding: 70px 20px; font-size: 17px; grid-column: 1 / -1; }
+    .aviso h2 { color: var(--texto); font-size: 28px; letter-spacing: -0.02em; margin: 0 0 10px; }
+
+    .fundo-modal { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: grid; place-items: center; padding: 16px; }
+    .modal { width: min(620px, 100%); max-height: calc(100dvh - 32px); overflow: auto; background: var(--cartao2); border: 1px solid var(--linha); border-radius: 24px; padding: 24px; }
+    .modal h2 { margin: 0 0 16px; font-size: 22px; letter-spacing: -0.02em; }
+    .campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; font-size: 13.5px; color: var(--suave); }
+    .campo input, .campo select, .campo textarea { width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--linha); background: #0C0C0F; color: var(--texto); font: 15px var(--fonte); }
+    .campo textarea { min-height: 200px; resize: vertical; line-height: 1.5; }
+    .dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .acoes { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; margin-top: 6px; }
+    .acoes .esq { margin-right: auto; }
+    .check { flex-direction: row; align-items: center; gap: 8px; color: var(--texto); }
+    .msg { min-height: 1.2em; font-size: 13.5px; color: #FF6B6B; margin-bottom: 8px; }
+    @media (max-width: 560px) { .dupla { grid-template-columns: 1fr; } .cab { padding-top: 40px; } }
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <div class="wrap">
+      <a class="marca" href="index.html"><img src="img/logo.png" alt="" />Lumos <span>· Laboratório</span></a>
+      <nav><a href="inicio.html" id="lk-painel" hidden>Painel</a><button id="lk-sair" hidden>Sair</button></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="cab">
+      <h1>Laboratório</h1>
+      <p>Meu espaço para aprender, testar ideias e guardar o que vale a pena lembrar.</p>
+    </section>
+    <div id="area"><p class="aviso">Carregando...</p></div>
+  </main>
+
+  <script type="module">
+    import { supabase } from "./js/supabaseClient.js?v=99";
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const TIPOS = { anotacao: ["📝", "Anotação"], link: ["🔗", "Link"], ideia: ["💡", "Ideia"], experimento: ["🧪", "Experimento"] };
+    const quando = (iso) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
+    const linkSeguro = (u) => (/^https?:\/\//i.test(String(u || "").trim()) ? String(u).trim() : "");
+
+    // ---------- Quem pode entrar: só administrador ----------
+    const { data: s } = await supabase.auth.getSession();
+    const user = s?.session?.user;
+    if (!user) {
+      $("area").innerHTML = `<div class="aviso"><h2>Área restrita</h2><p>Entre com a sua conta para abrir o laboratório.</p><p style="margin-top:18px;"><button class="btn btn-chama" id="entrar">Entrar</button></p></div>`;
+      $("entrar").addEventListener("click", () => { try { sessionStorage.setItem("lumos:voltar", "laboratorio.html"); } catch (_) { /* sem storage */ } location.href = "login.html"; });
+      throw new Error("sem sessão");
+    }
+    const { data: perfil } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+    $("lk-sair").hidden = false;
+    $("lk-sair").addEventListener("click", async () => { await supabase.auth.signOut(); location.href = "index.html"; });
+    if (perfil?.role !== "admin") {
+      $("area").innerHTML = `<div class="aviso"><h2>Área restrita</h2><p>Este espaço é pessoal.</p></div>`;
+      throw new Error("sem permissão");
+    }
+    $("lk-painel").hidden = false;
+
+    // ---------- Itens ----------
+    $("area").innerHTML = `
+      <div class="barra">
+        <label class="busca"><span aria-hidden="true">⌕</span><input id="busca" placeholder="Buscar no título, no texto ou nas tags" autocomplete="off" /></label>
+        <div class="filtros" id="filtros" role="group" aria-label="Filtrar por tipo">
+          <button class="filtro" data-t="" aria-pressed="true">Tudo</button>
+          ${Object.entries({ anotacao: "📝 Anotações", link: "🔗 Links", ideia: "💡 Ideias", experimento: "🧪 Experimentos" }).map(([k, n]) => `<button class="filtro" data-t="${k}" aria-pressed="false">${n}</button>`).join("")}
+        </div>
+        <button class="btn btn-chama" id="novo">+ Novo</button>
+      </div>
+      <div class="grade" id="grade"></div>`;
+    let itens = [], filtro = "";
+    async function carregar() {
+      const { data, error } = await supabase.from("lab_itens").select("*").order("fixado", { ascending: false }).order("updated_at", { ascending: false });
+      if (error) { $("grade").innerHTML = `<p class="aviso">${/lab_itens/.test(error.message) ? "Falta aplicar a seção 58 do guia de instalação." : esc(error.message)}</p>`; return; }
+      itens = data || []; pintar();
+    }
+    function pintar() {
+      const q = $("busca").value.trim().toLowerCase();
+      const lista = itens.filter((i) => (!filtro || i.tipo === filtro) && (!q || `${i.titulo} ${i.conteudo || ""} ${(i.tags || []).join(" ")} ${i.link || ""}`.toLowerCase().includes(q)));
+      $("grade").innerHTML = lista.map((i) => { const [e, n] = TIPOS[i.tipo] || TIPOS.anotacao;
+        return `<button class="item" data-id="${i.id}">
+          <span class="linha1"><b aria-hidden="true">${e}</b>${n}${i.fixado ? `<span class="pino" title="Fixado">● fixado</span>` : ""}</span>
+          <h3>${esc(i.titulo)}</h3>
+          ${i.conteudo ? `<p>${esc(i.conteudo)}</p>` : linkSeguro(i.link) ? `<p>${esc(i.link)}</p>` : ""}
+          <span class="rodape">${(i.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}<span style="margin-left:auto;">${quando(i.updated_at || i.created_at)}</span></span>
+        </button>`; }).join("")
+        || `<p class="vazio">${itens.length ? "Nada encontrado com esse filtro." : "Ainda vazio. Comece pelo + Novo: uma anotação do que está estudando, um link para ler depois ou uma ideia para testar."}</p>`;
+    }
+    $("busca").addEventListener("input", pintar);
+    $("filtros").addEventListener("click", (e) => { const b = e.target.closest("[data-t]"); if (!b) return; filtro = b.dataset.t;
+      $("filtros").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); pintar(); });
+    $("grade").addEventListener("click", (e) => { const c = e.target.closest("[data-id]"); if (c) abrir(itens.find((i) => i.id === c.dataset.id)); });
+    $("novo").addEventListener("click", () => abrir());
+
+    // ---------- Criar e editar ----------
+    function abrir(item = null) {
+      const f = document.createElement("div"); f.className = "fundo-modal";
+      f.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-tit">
+        <h2 id="m-tit">${item ? "Editar" : "Novo no laboratório"}</h2>
+        <label class="campo">Título<input id="m-titulo" maxlength="200" value="${esc(item?.titulo || "")}" /></label>
+        <div class="dupla">
+          <label class="campo">Tipo<select id="m-tipo">${Object.entries(TIPOS).map(([k, [e, n]]) => `<option value="${k}" ${(item?.tipo || "anotacao") === k ? "selected" : ""}>${e} ${n}</option>`).join("")}</select></label>
+          <label class="campo">Tags (separadas por vírgula)<input id="m-tags" value="${esc((item?.tags || []).join(", "))}" placeholder="ex.: three.js, design" /></label>
+        </div>
+        <label class="campo">Link (opcional)<input id="m-link" type="url" value="${esc(item?.link || "")}" placeholder="https://" /></label>
+        <label class="campo">Conteúdo<textarea id="m-conteudo" placeholder="O que aprendi, o que quero testar, o passo a passo...">${esc(item?.conteudo || "")}</textarea></label>
+        <label class="campo check"><input type="checkbox" id="m-fixado" ${item?.fixado ? "checked" : ""} style="width:auto;" /> Fixar no topo</label>
+        <div class="msg" id="m-msg"></div>
+        <div class="acoes">
+          ${item ? `<button class="btn btn-perigo esq" id="m-excluir">Excluir</button>` : ""}
+          ${linkSeguro(item?.link) ? `<a class="btn btn-linha" href="${esc(linkSeguro(item.link))}" target="_blank" rel="noopener noreferrer">Abrir link</a>` : ""}
+          <button class="btn btn-linha" id="m-fechar">Fechar</button>
+          <button class="btn btn-chama" id="m-salvar">Salvar</button>
+        </div></div>`;
+      document.body.appendChild(f);
+      const fechar = () => f.remove();
+      f.addEventListener("click", (e) => { if (e.target === f) fechar(); });
+      f.addEventListener("keydown", (e) => { if (e.key === "Escape") fechar(); });
+      f.querySelector("#m-fechar").addEventListener("click", fechar);
+      f.querySelector("#m-titulo").focus();
+      f.querySelector("#m-salvar").addEventListener("click", async (ev) => {
+        const v = (id) => f.querySelector(id).value.trim();
+        const linha = { titulo: v("#m-titulo"), tipo: v("#m-tipo"), link: v("#m-link") || null, conteudo: v("#m-conteudo") || null,
+          tags: v("#m-tags").split(",").map((t) => t.trim()).filter(Boolean).slice(0, 12), fixado: f.querySelector("#m-fixado").checked, updated_at: new Date().toISOString() };
+        if (!linha.titulo) { f.querySelector("#m-msg").textContent = "Dê um título."; return; }
+        if (linha.link && !linkSeguro(linha.link)) { f.querySelector("#m-msg").textContent = "O link precisa começar com http:// ou https://"; return; }
+        ev.target.disabled = true;
+        const { error } = item ? await supabase.from("lab_itens").update(linha).eq("id", item.id) : await supabase.from("lab_itens").insert(linha);
+        if (error) { f.querySelector("#m-msg").textContent = error.message; ev.target.disabled = false; return; }
+        fechar(); carregar();
+      });
+      f.querySelector("#m-excluir")?.addEventListener("click", async (ev) => {
+        if (ev.target.dataset.confirmar !== "1") { ev.target.dataset.confirmar = "1"; ev.target.textContent = "Clique de novo para excluir"; return; }
+        await supabase.from("lab_itens").delete().eq("id", item.id); fechar(); carregar();
+      });
+    }
+    carregar();
+  </script>
+</body>
+</html>
