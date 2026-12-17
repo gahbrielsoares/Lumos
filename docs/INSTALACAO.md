@@ -2541,6 +2541,61 @@ create policy "Laboratorio: so o administrador dono" on public.lab_itens for all
 Sem Edge Functions. A página `laboratorio.html` (link no rodapé do site) só abre para a conta de administrador. As anotações,
 links, ideias e experimentos ficam na tabela `lab_itens`, que só o próprio administrador lê e grava.
 
+## 59. Laboratório: pacientes e sessões (acompanhamento pessoal)
+
+No **SQL Editor**:
+
+```sql
+-- ===== Laboratório: pacientes (ficha e anamnese) e sessões de síntese =====
+create table if not exists public.lab_pacientes (
+  id uuid default gen_random_uuid() primary key,
+  owner_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  nome text not null check (length(nome) between 1 and 120),
+  anamnese jsonb not null default '[]'::jsonb,
+  observacoes text,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+create unique index if not exists lab_pacientes_nome on public.lab_pacientes (owner_id, lower(nome));
+alter table public.lab_pacientes enable row level security;
+drop policy if exists "Laboratorio pacientes: so o administrador dono" on public.lab_pacientes;
+create policy "Laboratorio pacientes: so o administrador dono" on public.lab_pacientes for all
+  using (auth.uid() = owner_id and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'))
+  with check (auth.uid() = owner_id and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'));
+
+create table if not exists public.lab_sessoes (
+  id uuid default gen_random_uuid() primary key,
+  owner_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  paciente_id uuid not null references public.lab_pacientes(id) on delete cascade,
+  data date not null default current_date,
+  tema text,
+  titulo text not null check (length(titulo) between 1 and 200),
+  livro text,
+  autor text,
+  resumo text,
+  avaliacao text,
+  proximo_passo text,
+  humor smallint check (humor between 1 and 5),
+  estado text,
+  dominios jsonb not null default '{}'::jsonb,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+create index if not exists lab_sessoes_paciente on public.lab_sessoes (paciente_id, data desc);
+alter table public.lab_sessoes enable row level security;
+-- Só o administrador dono, e só em pacientes que também são dele
+drop policy if exists "Laboratorio sessoes: so o administrador dono" on public.lab_sessoes;
+create policy "Laboratorio sessoes: so o administrador dono" on public.lab_sessoes for all
+  using (auth.uid() = owner_id and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'))
+  with check (auth.uid() = owner_id
+    and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin')
+    and exists (select 1 from public.lab_pacientes x where x.id = paciente_id and x.owner_id = auth.uid()));
+```
+
+Sem Edge Functions. Na aba **Pacientes** do `laboratorio.html` fica a ficha de cada paciente (anamnese, estado da semana,
+áreas em desenvolvimento, livros estudados e sessões). As sessões de síntese acontecem numa conversa com o Claude, que no
+final entrega um "registro"; o administrador cola esse registro no botão **Colar registro** e ele vai para estas tabelas.
+
 ## Conta de demonstração por nicho
 
 - `docs/conta-demo-estetica.sql`: cria (ou zera e recria) a conta `demo.estetica@lumos.tec.br` com dados de clínica de estética

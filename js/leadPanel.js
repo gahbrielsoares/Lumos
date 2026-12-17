@@ -1,9 +1,9 @@
-import { esc, brl } from "./erp.js?v=99";
-import { supabase } from "./supabaseClient.js?v=99";
+import { esc, brl } from "./erp.js?v=100";
+import { supabase } from "./supabaseClient.js?v=100";
 import {
   STAGES, STAGE_LABELS, getLeadById, updateLeadStage, updateLeadFields, listMessages, whatsappLink,
-} from "./leads.js?v=99";
-import { getIntegration } from "./integrations.js?v=99";
+} from "./leads.js?v=100";
+import { getIntegration } from "./integrations.js?v=100";
 
 // =====================================================================
 // Painel lateral do lead (usado no Kanban e na ficha do lead).

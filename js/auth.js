@@ -1,4 +1,4 @@
-import { supabase } from "./supabaseClient.js?v=99";
+import { supabase } from "./supabaseClient.js?v=100";
 
 // ---------- Cadastro ----------
 export async function signUp({ name, email, password, nicho }) {

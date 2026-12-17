@@ -1,5 +1,5 @@
-import { supabase } from "./supabaseClient.js?v=99";
-import { getWorkspaceOwnerId } from "./workspace.js?v=99";
+import { supabase } from "./supabaseClient.js?v=100";
+import { getWorkspaceOwnerId } from "./workspace.js?v=100";
 
 // Dono dos dados: o próprio usuário ou, se for da equipe, o dono do estabelecimento
 async function getUserId() {

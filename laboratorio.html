@@ -72,6 +72,63 @@
     .check { flex-direction: row; align-items: center; gap: 8px; color: var(--texto); }
     .msg { min-height: 1.2em; font-size: 13.5px; color: #FF6B6B; margin-bottom: 8px; }
     @media (max-width: 560px) { .dupla { grid-template-columns: 1fr; } .cab { padding-top: 40px; } }
+
+    /* Abas */
+    .abas { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--cartao2); border: 1px solid var(--linha); margin-bottom: 24px; }
+    .aba { height: 36px; padding: 0 18px; border-radius: 999px; border: 0; background: none; color: var(--suave); font: 600 14px var(--fonte); cursor: pointer; }
+    .aba[aria-selected="true"] { background: var(--texto); color: #000; }
+
+    /* Pacientes */
+    .pacientes { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; padding-bottom: 80px; }
+    .paciente { text-align: left; background: var(--cartao); border: 1px solid var(--linha); border-radius: 22px; padding: 22px; cursor: pointer; color: var(--texto); font-family: var(--fonte);
+      display: flex; flex-direction: column; gap: 10px; transition: transform .2s, border-color .2s; }
+    .paciente:hover { transform: translateY(-2px); border-color: rgba(232,185,90,.45); }
+    .paciente .lua { font-size: 34px; line-height: 1; }
+    .paciente h3 { margin: 0; font-size: 21px; letter-spacing: -0.02em; }
+    .paciente p { margin: 0; color: var(--suave); font-size: 14px; }
+    .voltar { background: none; border: 0; color: var(--ouro); font: 600 15px var(--fonte); cursor: pointer; padding: 0; margin-bottom: 14px; }
+    .ficha-cab { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 22px; }
+    .ficha-cab h2 { margin: 0; font-size: clamp(30px, 5vw, 44px); letter-spacing: -0.03em; line-height: 1.05; }
+    .ficha-cab .meta { color: var(--suave); font-size: 14.5px; margin-top: 6px; }
+    .ficha-cab .acoes { margin: 0 0 0 auto; }
+    .ficha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding-bottom: 80px; }
+    .bloco { background: var(--cartao); border: 1px solid var(--linha); border-radius: 22px; padding: 22px; min-width: 0; }
+    .bloco.largo { grid-column: 1 / -1; }
+    .bloco h3 { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }
+    .bloco .grande { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin: 6px 0 2px; }
+    .bloco .sub { color: var(--suave); font-size: 14px; margin: 0; }
+    .grafico { width: 100%; height: 120px; margin-top: 14px; display: block; }
+    .trilha { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 16px; }
+    .trilha span { height: 6px; border-radius: 3px; background: rgba(255,255,255,.1); }
+    .trilha span.on { background: var(--chama); }
+    .trilha-nomes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 6px; font-size: 11px; color: var(--suave); }
+    .areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; margin-top: 14px; }
+    .area-l { display: flex; justify-content: space-between; gap: 8px; font-size: 14.5px; font-weight: 600; }
+    .area-l small { color: var(--suave); font-weight: 500; }
+    .area-d { color: var(--suave); font-size: 12.5px; margin: 2px 0 6px; }
+    .barra-p { height: 8px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .barra-p i { display: block; height: 100%; background: var(--chama); border-radius: 4px; }
+    .sobe { color: #6BD68B; } .desce { color: #FF8B6B; }
+    .livros { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+    .livros li { display: flex; gap: 12px; align-items: baseline; }
+    .livros b { font-weight: 600; } .livros span { color: var(--suave); font-size: 13.5px; }
+    .linha-tempo { display: grid; gap: 10px; margin-top: 14px; }
+    .sessao { text-align: left; display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; background: var(--cartao2); border: 1px solid var(--linha); border-radius: 16px; padding: 14px 16px; color: var(--texto); font-family: var(--fonte); cursor: pointer; }
+    .sessao:hover { border-color: rgba(232,185,90,.45); }
+    .sessao .dia { font-size: 12.5px; color: var(--suave); line-height: 1.2; }
+    .sessao .dia b { display: block; font-size: 22px; color: var(--texto); }
+    .sessao h4 { margin: 0; font-size: 16px; } .sessao p { margin: 2px 0 0; font-size: 13.5px; color: var(--suave); }
+    .sessao .lua { font-size: 24px; }
+    .anamnese summary { cursor: pointer; font-weight: 600; font-size: 16px; }
+    .anamnese h4 { margin: 18px 0 6px; color: var(--ouro); font-size: 14px; }
+    .anamnese dl { margin: 0; display: grid; gap: 10px; }
+    .anamnese dt { color: var(--suave); font-size: 13.5px; } .anamnese dd { margin: 2px 0 0; white-space: pre-line; }
+    .texto-livre { white-space: pre-line; margin: 10px 0 0; line-height: 1.6; }
+    .leitura h4 { margin: 18px 0 4px; font-size: 13px; color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }
+    .leitura p { margin: 0; white-space: pre-line; line-height: 1.6; }
+    .ok { color: #6BD68B; }
+    .dominios-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+    @media (max-width: 720px) { .ficha, .areas, .dominios-form { grid-template-columns: 1fr; } .ficha-cab .acoes { margin-left: 0; justify-content: flex-start; } .sessao { grid-template-columns: 52px 1fr auto; } }
   </style>
 </head>
 <body>
@@ -91,7 +148,7 @@
   </main>
 
   <script type="module">
-    import { supabase } from "./js/supabaseClient.js?v=99";
+    import { supabase } from "./js/supabaseClient.js?v=100";
     const $ = (id) => document.getElementById(id);
     const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const TIPOS = { anotacao: ["📝", "Anotação"], link: ["🔗", "Link"], ideia: ["💡", "Ideia"], experimento: ["🧪", "Experimento"] };
@@ -115,8 +172,24 @@
     }
     $("lk-painel").hidden = false;
 
-    // ---------- Itens ----------
+    // ---------- Abas: Pacientes e Anotações ----------
     $("area").innerHTML = `
+      <div class="abas" role="tablist" aria-label="Seções do laboratório">
+        <button class="aba" role="tab" data-aba="pacientes" aria-selected="false">Pacientes</button>
+        <button class="aba" role="tab" data-aba="itens" aria-selected="false">Anotações</button>
+      </div>
+      <section id="painel-pacientes" hidden></section>
+      <section id="painel-itens" hidden></section>`;
+    function mostrarAba(nome) {
+      document.querySelectorAll(".aba").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.aba === nome)));
+      $("painel-pacientes").hidden = nome !== "pacientes"; $("painel-itens").hidden = nome !== "itens";
+      try { localStorage.setItem("lumos:lab-aba", nome); } catch (_) { /* sem storage */ }
+      if (nome === "pacientes" && !pacCarregado) carregarPacientes();
+    }
+    document.querySelector(".abas").addEventListener("click", (e) => { const b = e.target.closest("[data-aba]"); if (b) mostrarAba(b.dataset.aba); });
+
+    // ---------- Itens ----------
+    $("painel-itens").innerHTML = `
       <div class="barra">
         <label class="busca"><span aria-hidden="true">⌕</span><input id="busca" placeholder="Buscar no título, no texto ou nas tags" autocomplete="off" /></label>
         <div class="filtros" id="filtros" role="group" aria-label="Filtrar por tipo">
@@ -193,6 +266,308 @@
       });
     }
     carregar();
+
+    // =====================================================================
+    // ---------- Pacientes: ficha, estado, jornada e sessões ----------
+    // =====================================================================
+    const DOMINIOS = [
+      ["regulacao", "Regulação emocional", "O córtex pré-frontal acalmando os alarmes da amígdala"],
+      ["foco", "Foco e atenção", "Sustentar a mente num ponto sem se dispersar"],
+      ["recompensa", "Hábitos e recompensa", "A dopamina trabalhando a favor, e não contra"],
+      ["vinculos", "Vínculos e empatia", "Conexão: entender os outros e ser entendido"],
+      ["corpo", "Corpo", "Sono, movimento e alimentação"],
+      ["sentido", "Sentido e propósito", "Saber para que se levanta da cama"],
+      ["oratoria", "Oratória e domínio", "Falar de um assunto com propriedade"],
+      ["sabedoria", "Sabedoria e perspectiva", "Ver a situação de cima, sem reagir no automático"],
+    ];
+    const HUMOR = { 1: ["🌑", "Muito pesado"], 2: ["🌘", "Melancólico"], 3: ["🌗", "Neutro"], 4: ["🌖", "Bem"], 5: ["🌕", "Pleno"] };
+    const ESTAGIOS = [
+      [0, "Sobrevivência", "Reagindo no automático: lutar, fugir ou paralisar."],
+      [20, "Despertar", "Percebendo os próprios padrões enquanto eles acontecem."],
+      [40, "Domínio", "Escolhendo a resposta em vez de apenas reagir."],
+      [60, "Integração", "O conhecimento virando jeito de viver."],
+      [80, "Transcendência", "Sabedoria, serenidade e sentido, mesmo nos dias difíceis."],
+    ];
+    const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+    const dataLocal = (d) => new Date(`${d}T12:00:00`);
+    const diaMes = (d) => { const x = dataLocal(d); return [String(x.getDate()).padStart(2, "0"), x.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "")]; };
+    const dataLonga = (d) => dataLocal(d).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
+    const txt = (v, max = 20000) => { const s = String(v ?? "").trim(); return s ? s.slice(0, max) : null; };
+    const humorOk = (h) => { const n = Math.round(Number(h)); return n >= 1 && n <= 5 ? n : null; };
+    const dataOk = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(String(d || "")) && !isNaN(dataLocal(d)) ? String(d) : hoje());
+    function dominiosOk(o) {
+      const r = {};
+      if (o && typeof o === "object") for (const [k] of DOMINIOS) { const n = Number(o[k]); if (o[k] !== "" && o[k] != null && isFinite(n)) r[k] = Math.max(0, Math.min(100, Math.round(n))); }
+      return r;
+    }
+    function anamneseOk(lista) {
+      if (!Array.isArray(lista)) return [];
+      return lista.map((x) => ({ g: txt(x?.g ?? x?.grupo, 120) || "", p: txt(x?.p ?? x?.pergunta, 500), r: txt(x?.r ?? x?.resposta, 5000) || "" })).filter((x) => x.p);
+    }
+
+    let pacientes = [], sessoes = [], pacCarregado = false, pacAtual = null;
+    async function carregarPacientes() {
+      const P = $("painel-pacientes");
+      const [a, b] = await Promise.all([
+        supabase.from("lab_pacientes").select("*").order("created_at", { ascending: true }),
+        supabase.from("lab_sessoes").select("*").order("data", { ascending: true }).order("created_at", { ascending: true }),
+      ]);
+      const erro = a.error || b.error;
+      if (erro) { P.innerHTML = `<p class="aviso">${/lab_pacientes|lab_sessoes/.test(erro.message) ? "Falta aplicar a seção 59 do guia de instalação." : esc(erro.message)}</p>`; return; }
+      pacientes = a.data || []; sessoes = b.data || []; pacCarregado = true;
+      if (pacAtual && !pacientes.some((p) => p.id === pacAtual)) pacAtual = null;
+      pacAtual ? pintarFicha() : pintarPacientes();
+    }
+    const sessoesDe = (id) => sessoes.filter((s) => s.paciente_id === id).sort((x, y) => (x.data < y.data ? -1 : x.data > y.data ? 1 : String(x.created_at || "").localeCompare(String(y.created_at || ""))));
+
+    // Retrato do momento: valor mais recente de cada área, estado da semana e estágio da jornada
+    function retrato(lista) {
+      const atual = {}, antes = {};
+      for (const s of lista) for (const [k, v] of Object.entries(s.dominios || {})) { if (k in atual) antes[k] = atual[k]; atual[k] = v; }
+      const vals = Object.values(atual), media = vals.length ? Math.round(vals.reduce((t, v) => t + v, 0) / vals.length) : null;
+      let est = 0; if (media != null) ESTAGIOS.forEach(([min], i) => { if (media >= min) est = i; });
+      const limite = new Date(); limite.setDate(limite.getDate() - 7);
+      const semana = lista.filter((s) => s.humor && dataLocal(s.data) >= limite);
+      const comHumor = lista.filter((s) => s.humor);
+      const humorSemana = semana.length ? Math.round(semana.reduce((t, s) => t + s.humor, 0) / semana.length) : null;
+      const ultimo = comHumor[comHumor.length - 1] || null;
+      const livros = []; const vistos = new Set();
+      for (const s of lista) { if (!s.livro) continue; const k = s.livro.toLowerCase(); if (vistos.has(k)) continue; vistos.add(k); livros.push(s); }
+      return { atual, antes, media, est: media == null ? null : est, humorSemana, ultimo, comHumor, livros };
+    }
+
+    function pintarPacientes() {
+      const P = $("painel-pacientes");
+      P.innerHTML = `
+        <div class="barra"><p class="sub" style="flex:1;color:var(--suave);margin:0;">A ficha de quem está em acompanhamento. As sessões acontecem na conversa e o registro vem para cá.</p>
+          <button class="btn btn-linha" id="p-novo">+ Paciente</button><button class="btn btn-chama" id="p-colar">Colar registro</button></div>
+        <div class="pacientes">${pacientes.map((p) => {
+          const l = sessoesDe(p.id), r = retrato(l), h = r.humorSemana || r.ultimo?.humor;
+          return `<button class="paciente" data-pac="${p.id}">
+            <span class="lua" aria-hidden="true">${h ? HUMOR[h][0] : "🌒"}</span>
+            <h3>${esc(p.nome)}</h3>
+            <p>${l.length} ${l.length === 1 ? "sessão" : "sessões"} · ${r.livros.length} ${r.livros.length === 1 ? "livro" : "livros"}${r.est != null ? ` · ${ESTAGIOS[r.est][1]}` : ""}</p>
+            <p>${l.length ? `Última sessão em ${dataLonga(l[l.length - 1].data)}` : "Ainda sem sessões"}</p>
+          </button>`; }).join("")
+          || `<p class="vazio">Nenhum paciente ainda. No fim de cada conversa de síntese você recebe um registro: cole no botão <b>Colar registro</b> e a ficha nasce sozinha.</p>`}</div>`;
+      P.querySelector("#p-colar").addEventListener("click", colarRegistro);
+      P.querySelector("#p-novo").addEventListener("click", () => editarPaciente());
+      P.querySelector(".pacientes").addEventListener("click", (e) => { const c = e.target.closest("[data-pac]"); if (c) { pacAtual = c.dataset.pac; pintarFicha(); scrollTo(0, 0); } });
+    }
+
+    function graficoHumor(lista) {
+      const pts = lista.slice(-30);
+      if (pts.length < 2) return `<p class="sub" style="margin-top:14px;">O gráfico aparece a partir da segunda sessão.</p>`;
+      const W = 600, H = 120, px = (i) => 12 + (i * (W - 24)) / (pts.length - 1), py = (h) => H - 12 - ((h - 1) * (H - 24)) / 4;
+      const linha = pts.map((s, i) => `${px(i).toFixed(1)},${py(s.humor).toFixed(1)}`).join(" ");
+      return `<svg class="grafico" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Humor nas últimas sessões">
+        <defs><linearGradient id="gh" x1="0" x2="1"><stop offset="0" stop-color="#4C6EAA"/><stop offset="1" stop-color="#E8B95A"/></linearGradient></defs>
+        ${[1, 3, 5].map((h) => `<line x1="0" x2="${W}" y1="${py(h)}" y2="${py(h)}" stroke="rgba(255,255,255,.08)" vector-effect="non-scaling-stroke"/>`).join("")}
+        <polyline points="${linha}" fill="none" stroke="url(#gh)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      </svg>`;
+    }
+
+    function pintarFicha() {
+      const p = pacientes.find((x) => x.id === pacAtual); if (!p) { pacAtual = null; return pintarPacientes(); }
+      const l = sessoesDe(p.id), r = retrato(l), P = $("painel-pacientes");
+      const hs = r.humorSemana, hu = r.ultimo?.humor;
+      const desde = l.length ? l[0].data : String(p.created_at || "").slice(0, 10) || hoje();
+      const grupos = {}; (p.anamnese || []).forEach((x) => { (grupos[x.g || "Geral"] ||= []).push(x); });
+      P.innerHTML = `
+        <button class="voltar" id="f-voltar">‹ Pacientes</button>
+        <div class="ficha-cab">
+          <div><h2>${esc(p.nome)}</h2><p class="meta">Em acompanhamento desde ${dataLonga(desde)} · ${l.length} ${l.length === 1 ? "sessão" : "sessões"} · ${r.livros.length} ${r.livros.length === 1 ? "livro estudado" : "livros estudados"}</p></div>
+          <div class="acoes"><button class="btn btn-linha" id="f-editar">Editar</button><button class="btn btn-linha" id="f-sessao">+ Sessão</button><button class="btn btn-chama" id="f-colar">Colar registro</button></div>
+        </div>
+        <div class="ficha">
+          <div class="bloco">
+            <h3>Estado desta semana</h3>
+            ${hs ? `<p class="grande">${HUMOR[hs][0]} ${HUMOR[hs][1]}</p><p class="sub">Média das sessões dos últimos 7 dias${r.ultimo?.estado ? ` · última palavra: ${esc(r.ultimo.estado)}` : ""}</p>`
+              : hu ? `<p class="grande">${HUMOR[hu][0]} ${HUMOR[hu][1]}</p><p class="sub">Nenhuma sessão nesta semana. Esse foi o estado em ${dataLonga(r.ultimo.data)}.</p>`
+              : `<p class="grande">🌒 Sem registro</p><p class="sub">O estado aparece depois da primeira sessão.</p>`}
+            ${graficoHumor(r.comHumor)}
+          </div>
+          <div class="bloco">
+            <h3>Jornada</h3>
+            ${r.est != null ? `<p class="grande">${ESTAGIOS[r.est][1]}</p><p class="sub">${ESTAGIOS[r.est][2]}</p>` : `<p class="grande">Ponto de partida</p><p class="sub">A jornada vai da Sobrevivência até a Transcendência. O primeiro passo é a primeira sessão.</p>`}
+            <div class="trilha" aria-hidden="true">${ESTAGIOS.map((_, i) => `<span class="${r.est != null && i <= r.est ? "on" : ""}"></span>`).join("")}</div>
+            <div class="trilha-nomes" aria-hidden="true">${ESTAGIOS.map(([, n]) => `<span>${n}</span>`).join("")}</div>
+            ${r.media != null ? `<p class="sub" style="margin-top:12px;">Média das áreas: ${r.media} de 100</p>` : ""}
+          </div>
+          <div class="bloco largo">
+            <h3>Áreas em desenvolvimento</h3>
+            <div class="areas">${DOMINIOS.map(([k, n, d]) => { const v = r.atual[k], a = r.antes[k], dif = v != null && a != null ? v - a : 0;
+              return `<div><div class="area-l"><span>${n}</span><small>${v == null ? "ainda não avaliada" : `${v}${dif ? ` <span class="${dif > 0 ? "sobe" : "desce"}">${dif > 0 ? "▲" : "▼"} ${Math.abs(dif)}</span>` : ""}`}</small></div>
+                <p class="area-d">${d}</p><div class="barra-p"><i style="width:${v || 0}%"></i></div></div>`; }).join("")}</div>
+          </div>
+          <div class="bloco">
+            <h3>Livros estudados</h3>
+            ${r.livros.length ? `<ul class="livros">${r.livros.map((s) => `<li><span>${diaMes(s.data).join(" ")}</span><div><b>${esc(s.livro)}</b>${s.autor ? `<br><span>${esc(s.autor)}</span>` : ""}</div></li>`).join("")}</ul>` : `<p class="sub" style="margin-top:10px;">Cada síntese termina revelando o livro. Eles aparecem aqui.</p>`}
+          </div>
+          <div class="bloco leitura">
+            <h3>Leitura do caso</h3>
+            ${p.observacoes ? `<p class="texto-livre">${esc(p.observacoes)}</p>` : `<p class="sub" style="margin-top:10px;">A avaliação geral do acompanhamento, atualizada ao longo das sessões.</p>`}
+          </div>
+          <div class="bloco largo">
+            <h3>Sessões</h3>
+            <div class="linha-tempo">${l.slice().reverse().map((s) => { const [d, m] = diaMes(s.data);
+              return `<button class="sessao" data-ses="${s.id}"><span class="dia"><b>${d}</b>${m}</span>
+                <span><h4>${esc(s.titulo)}</h4><p>${[s.tema, s.livro].filter(Boolean).map(esc).join(" · ") || "&nbsp;"}</p></span>
+                <span class="lua" aria-hidden="true">${s.humor ? HUMOR[s.humor][0] : ""}</span></button>`; }).join("")
+              || `<p class="sub">Nenhuma sessão ainda.</p>`}</div>
+          </div>
+          <div class="bloco largo">
+            <details class="anamnese" ${(p.anamnese || []).length ? "" : "open"}>
+              <summary>Ficha de anamnese ${(p.anamnese || []).length ? `<span class="sub">(${p.anamnese.length} respostas)</span>` : ""}</summary>
+              ${Object.keys(grupos).length ? Object.entries(grupos).map(([g, xs]) => `<h4>${esc(g)}</h4><dl>${xs.map((x) => `<div><dt>${esc(x.p)}</dt><dd>${esc(x.r) || "<span class='sub'>sem resposta</span>"}</dd></div>`).join("")}</dl>`).join("")
+                : `<p class="sub" style="margin-top:10px;">As respostas da anamnese chegam junto com o primeiro registro.</p>`}
+            </details>
+          </div>
+        </div>`;
+      P.querySelector("#f-voltar").addEventListener("click", () => { pacAtual = null; pintarPacientes(); });
+      P.querySelector("#f-colar").addEventListener("click", colarRegistro);
+      P.querySelector("#f-editar").addEventListener("click", () => editarPaciente(p));
+      P.querySelector("#f-sessao").addEventListener("click", () => editarSessao(null, p));
+      P.querySelector(".linha-tempo").addEventListener("click", (e) => { const c = e.target.closest("[data-ses]"); if (c) verSessao(sessoes.find((s) => s.id === c.dataset.ses), p); });
+    }
+
+    // ---------- Janela genérica ----------
+    function janela(html) {
+      const f = document.createElement("div"); f.className = "fundo-modal";
+      f.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+      document.body.appendChild(f);
+      const fechar = () => f.remove();
+      f.addEventListener("click", (e) => { if (e.target === f) fechar(); });
+      f.addEventListener("keydown", (e) => { if (e.key === "Escape") fechar(); });
+      f.querySelectorAll("[data-fechar]").forEach((b) => b.addEventListener("click", fechar));
+      return [f, fechar];
+    }
+    function confirmarDuplo(botao, texto) {
+      if (botao.dataset.confirmar === "1") return true;
+      botao.dataset.confirmar = "1"; botao.textContent = texto; return false;
+    }
+
+    // ---------- Colar o registro que vem da conversa ----------
+    function lerRegistro(t) {
+      const i = t.indexOf("{"), j = t.lastIndexOf("}");
+      if (i < 0 || j < i) throw new Error("Não encontrei o registro no texto colado. Copie o bloco inteiro que recebeu na conversa.");
+      let r; try { r = JSON.parse(t.slice(i, j + 1)); } catch (_) { throw new Error("O registro está incompleto ou cortado. Copie o bloco inteiro de novo."); }
+      if (!r || typeof r !== "object" || Array.isArray(r) || !txt(r.paciente)) throw new Error("O registro não diz o nome do paciente.");
+      const lista = [].concat(r.sessao || [], Array.isArray(r.sessoes) ? r.sessoes : []).filter((s) => s && typeof s === "object");
+      return { nome: txt(r.paciente, 120), anamnese: anamneseOk(r.anamnese), observacoes: txt(r.observacoes ?? r.leitura), sessoes: lista.map(sessaoOk) };
+    }
+    function sessaoOk(s) {
+      return { data: dataOk(s.data), tema: txt(s.tema, 120), titulo: txt(s.titulo, 200) || txt(s.tema, 200) || "Sessão", livro: txt(s.livro, 200), autor: txt(s.autor, 200),
+        resumo: txt(s.resumo), avaliacao: txt(s.avaliacao), proximo_passo: txt(s.proximo_passo ?? s.proximoPasso), humor: humorOk(s.humor), estado: txt(s.estado, 60), dominios: dominiosOk(s.dominios) };
+    }
+    function colarRegistro() {
+      const [f, fechar] = janela(`<h2>Colar registro</h2>
+        <p class="sub" style="color:var(--suave);margin:-8px 0 14px;">Cole aqui o bloco que você recebeu no fim da conversa. Pode colar com o texto em volta, eu encontro o registro.</p>
+        <label class="campo">Registro<textarea id="r-texto" placeholder='{ "paciente": "...", ... }'></textarea></label>
+        <div class="msg" id="r-msg"></div>
+        <div class="acoes"><button class="btn btn-linha" data-fechar>Fechar</button><button class="btn btn-chama" id="r-salvar">Salvar na ficha</button></div>`);
+      f.querySelector("#r-texto").focus();
+      f.querySelector("#r-salvar").addEventListener("click", async (ev) => {
+        const msg = f.querySelector("#r-msg"); let r;
+        try { r = lerRegistro(f.querySelector("#r-texto").value); } catch (e) { msg.textContent = e.message; return; }
+        ev.target.disabled = true; msg.textContent = "";
+        try {
+          let p = pacientes.find((x) => x.nome.trim().toLowerCase() === r.nome.toLowerCase());
+          if (!p) {
+            const { data, error } = await supabase.from("lab_pacientes").insert({ nome: r.nome, anamnese: r.anamnese, observacoes: r.observacoes }).select().single();
+            if (error) throw error; p = data; pacientes.push(p);
+          } else if (r.anamnese.length || r.observacoes) {
+            const atual = (p.anamnese || []).slice();
+            for (const x of r.anamnese) { const k = atual.findIndex((y) => y.p === x.p); if (k >= 0) atual[k] = x; else atual.push(x); }
+            const mud = { anamnese: atual, updated_at: new Date().toISOString() }; if (r.observacoes) mud.observacoes = r.observacoes;
+            const { error } = await supabase.from("lab_pacientes").update(mud).eq("id", p.id); if (error) throw error;
+          }
+          if (r.sessoes.length) { const { error } = await supabase.from("lab_sessoes").insert(r.sessoes.map((s) => ({ ...s, paciente_id: p.id }))); if (error) throw error; }
+          fechar(); pacAtual = p.id; await carregarPacientes();
+        } catch (e) { msg.textContent = e.message || "Não consegui salvar."; ev.target.disabled = false; }
+      });
+    }
+
+    // ---------- Paciente: criar, editar, excluir ----------
+    function editarPaciente(p = null) {
+      const [f, fechar] = janela(`<h2>${p ? "Editar paciente" : "Novo paciente"}</h2>
+        <label class="campo">Nome<input id="e-nome" maxlength="120" value="${esc(p?.nome || "")}" placeholder="ex.: Senhor Dark Gray" /></label>
+        <label class="campo">Leitura do caso<textarea id="e-obs" placeholder="A avaliação geral do acompanhamento">${esc(p?.observacoes || "")}</textarea></label>
+        <div class="msg" id="e-msg"></div>
+        <div class="acoes">${p ? `<button class="btn btn-perigo esq" id="e-excluir">Excluir paciente</button>` : ""}<button class="btn btn-linha" data-fechar>Fechar</button><button class="btn btn-chama" id="e-salvar">Salvar</button></div>`);
+      f.querySelector("#e-nome").focus();
+      f.querySelector("#e-salvar").addEventListener("click", async (ev) => {
+        const nome = txt(f.querySelector("#e-nome").value, 120), msg = f.querySelector("#e-msg");
+        if (!nome) { msg.textContent = "Dê um nome."; return; }
+        if (pacientes.some((x) => x.id !== p?.id && x.nome.trim().toLowerCase() === nome.toLowerCase())) { msg.textContent = "Já existe um paciente com esse nome."; return; }
+        ev.target.disabled = true;
+        const linha = { nome, observacoes: txt(f.querySelector("#e-obs").value), updated_at: new Date().toISOString() };
+        const { data, error } = p ? await supabase.from("lab_pacientes").update(linha).eq("id", p.id) : await supabase.from("lab_pacientes").insert(linha).select().single();
+        if (error) { msg.textContent = error.message; ev.target.disabled = false; return; }
+        fechar(); if (!p && data) pacAtual = data.id; carregarPacientes();
+      });
+      f.querySelector("#e-excluir")?.addEventListener("click", async (ev) => {
+        if (!confirmarDuplo(ev.target, "Clique de novo: apaga a ficha e todas as sessões")) return;
+        await supabase.from("lab_pacientes").delete().eq("id", p.id); fechar(); pacAtual = null; carregarPacientes();
+      });
+    }
+
+    // ---------- Sessão: ver, criar, editar, excluir ----------
+    function verSessao(s, p) {
+      if (!s) return;
+      const doms = DOMINIOS.filter(([k]) => s.dominios?.[k] != null);
+      const [f, fechar] = janela(`<h2>${esc(s.titulo)}</h2>
+        <p class="sub" style="color:var(--suave);margin:-8px 0 4px;">${dataLonga(s.data)}${s.tema ? ` · ${esc(s.tema)}` : ""}${s.humor ? ` · ${HUMOR[s.humor][0]} ${HUMOR[s.humor][1]}` : ""}${s.estado ? ` · ${esc(s.estado)}` : ""}</p>
+        <div class="leitura">
+          ${s.livro ? `<h4>Livro</h4><p>${esc(s.livro)}${s.autor ? `, ${esc(s.autor)}` : ""}</p>` : ""}
+          ${s.resumo ? `<h4>O que foi abordado</h4><p>${esc(s.resumo)}</p>` : ""}
+          ${s.avaliacao ? `<h4>Avaliação</h4><p>${esc(s.avaliacao)}</p>` : ""}
+          ${s.proximo_passo ? `<h4>Próximo passo</h4><p>${esc(s.proximo_passo)}</p>` : ""}
+          ${doms.length ? `<h4>Áreas nesta sessão</h4><p>${doms.map(([k, n]) => `${n}: ${s.dominios[k]}`).join("\n")}</p>` : ""}
+        </div>
+        <div class="acoes" style="margin-top:20px;"><button class="btn btn-linha" data-fechar>Fechar</button><button class="btn btn-linha" id="v-editar">Editar</button></div>`);
+      f.querySelector("#v-editar").addEventListener("click", () => { fechar(); editarSessao(s, p); });
+    }
+    function editarSessao(s, p) {
+      const v = s || { data: hoje(), dominios: {} };
+      const [f, fechar] = janela(`<h2>${s ? "Editar sessão" : "Nova sessão"}</h2>
+        <label class="campo">Título<input id="s-titulo" maxlength="200" value="${esc(v.titulo || "")}" placeholder="ex.: Por que dói ficar sem resposta" /></label>
+        <div class="dupla">
+          <label class="campo">Data<input id="s-data" type="date" value="${esc(v.data)}" /></label>
+          <label class="campo">Tema<input id="s-tema" maxlength="120" value="${esc(v.tema || "")}" placeholder="ex.: Psicologia" /></label>
+          <label class="campo">Livro<input id="s-livro" maxlength="200" value="${esc(v.livro || "")}" /></label>
+          <label class="campo">Autor<input id="s-autor" maxlength="200" value="${esc(v.autor || "")}" /></label>
+          <label class="campo">Como estava<select id="s-humor"><option value="">Sem registro</option>${Object.entries(HUMOR).map(([k, [e, n]]) => `<option value="${k}" ${String(v.humor) === k ? "selected" : ""}>${e} ${n}</option>`).join("")}</select></label>
+          <label class="campo">Palavra do dia<input id="s-estado" maxlength="60" value="${esc(v.estado || "")}" placeholder="ex.: inquieto" /></label>
+        </div>
+        <label class="campo">O que foi abordado<textarea id="s-resumo" style="min-height:110px;">${esc(v.resumo || "")}</textarea></label>
+        <label class="campo">Avaliação<textarea id="s-avaliacao" style="min-height:110px;">${esc(v.avaliacao || "")}</textarea></label>
+        <label class="campo">Próximo passo<textarea id="s-proximo" style="min-height:70px;">${esc(v.proximo_passo || "")}</textarea></label>
+        <p style="color:var(--suave);font-size:13.5px;margin:4px 0 10px;">Áreas (0 a 100, deixe em branco o que não foi avaliado)</p>
+        <div class="dominios-form">${DOMINIOS.map(([k, n]) => `<label class="campo">${n}<input type="number" min="0" max="100" data-dom="${k}" value="${v.dominios?.[k] ?? ""}" /></label>`).join("")}</div>
+        <div class="msg" id="s-msg"></div>
+        <div class="acoes">${s ? `<button class="btn btn-perigo esq" id="s-excluir">Excluir</button>` : ""}<button class="btn btn-linha" data-fechar>Fechar</button><button class="btn btn-chama" id="s-salvar">Salvar</button></div>`);
+      f.querySelector("#s-titulo").focus();
+      f.querySelector("#s-salvar").addEventListener("click", async (ev) => {
+        const val = (id) => f.querySelector(id).value, msg = f.querySelector("#s-msg");
+        if (!txt(val("#s-titulo"))) { msg.textContent = "Dê um título à sessão."; return; }
+        const doms = {}; f.querySelectorAll("[data-dom]").forEach((i) => { doms[i.dataset.dom] = i.value; });
+        const linha = sessaoOk({ data: val("#s-data"), tema: val("#s-tema"), titulo: val("#s-titulo"), livro: val("#s-livro"), autor: val("#s-autor"), humor: val("#s-humor"), estado: val("#s-estado"),
+          resumo: val("#s-resumo"), avaliacao: val("#s-avaliacao"), proximo_passo: val("#s-proximo"), dominios: doms });
+        ev.target.disabled = true;
+        const { error } = s ? await supabase.from("lab_sessoes").update({ ...linha, updated_at: new Date().toISOString() }).eq("id", s.id)
+          : await supabase.from("lab_sessoes").insert({ ...linha, paciente_id: p.id });
+        if (error) { msg.textContent = error.message; ev.target.disabled = false; return; }
+        fechar(); carregarPacientes();
+      });
+      f.querySelector("#s-excluir")?.addEventListener("click", async (ev) => {
+        if (!confirmarDuplo(ev.target, "Clique de novo para excluir")) return;
+        await supabase.from("lab_sessoes").delete().eq("id", s.id); fechar(); carregarPacientes();
+      });
+    }
+
+    let abaInicial = "pacientes"; try { abaInicial = localStorage.getItem("lumos:lab-aba") === "itens" ? "itens" : "pacientes"; } catch (_) { /* sem storage */ }
+    mostrarAba(abaInicial);
   </script>
 </body>
 </html>

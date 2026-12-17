@@ -1,5 +1,5 @@
 -- Lumos: o que falta aplicar do guia de instalação (docs/INSTALACAO.md)
--- Gerado a partir das seções 1 a 58. Só LÊ o banco, não altera nada.
+-- Gerado a partir das seções 1 a 59. Só LÊ o banco, não altera nada.
 -- Resultado: uma linha por seção com pendência. Se vier só "Tudo aplicado", está em dia.
 with esperado(secao, tipo, esquema, tabela, nome) as (values
   (2, 'funcao', 'public', '', 'handle_new_user'),
@@ -314,7 +314,13 @@ with esperado(secao, tipo, esquema, tabela, nome) as (values
   (56, 'indice', 'public', 'entregadores', 'entregadores_user'),
   (58, 'indice', 'public', 'lab_itens', 'lab_itens_owner'),
   (58, 'regra', 'public', 'lab_itens', 'Laboratorio: so o administrador dono'),
-  (58, 'tabela', 'public', 'lab_itens', 'lab_itens')
+  (58, 'tabela', 'public', 'lab_itens', 'lab_itens'),
+  (59, 'indice', 'public', 'lab_pacientes', 'lab_pacientes_nome'),
+  (59, 'indice', 'public', 'lab_sessoes', 'lab_sessoes_paciente'),
+  (59, 'regra', 'public', 'lab_pacientes', 'Laboratorio pacientes: so o administrador dono'),
+  (59, 'regra', 'public', 'lab_sessoes', 'Laboratorio sessoes: so o administrador dono'),
+  (59, 'tabela', 'public', 'lab_pacientes', 'lab_pacientes'),
+  (59, 'tabela', 'public', 'lab_sessoes', 'lab_sessoes')
 ),
 falta as (
   select e.* from esperado e
