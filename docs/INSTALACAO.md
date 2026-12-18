@@ -2630,6 +2630,39 @@ Sem Edge Functions. Na aba **Trechos** do `laboratorio.html` ficam os trechos da
 **Revisar agora** mostra os que estão no dia de revisão; cada "Revisei" agenda a próxima em 1, 3, 7, 14, 30, 60 e 120 dias.
 Os trechos chegam pelo mesmo **Colar registro** (campo `trechos`).
 
+## 61. Laboratório: tarefas em andamento (desafios com calendário)
+
+No **SQL Editor**:
+
+```sql
+-- ===== Laboratório: tarefas e desafios, cada um com o seu calendário de dias marcados =====
+create table if not exists public.lab_tarefas (
+  id uuid default gen_random_uuid() primary key,
+  owner_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  titulo text not null check (length(titulo) between 1 and 200),
+  descricao text,
+  categoria text,
+  inicio date not null default current_date,
+  duracao_dias integer not null default 7 check (duracao_dias between 1 and 366),
+  meta_dias integer not null default 7 check (meta_dias between 1 and 366),
+  dias date[] not null default '{}',
+  status text not null default 'andamento' check (status in ('andamento', 'concluida')),
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+create index if not exists lab_tarefas_owner on public.lab_tarefas (owner_id, status, inicio);
+alter table public.lab_tarefas enable row level security;
+drop policy if exists "Laboratorio tarefas: so o administrador dono" on public.lab_tarefas;
+create policy "Laboratorio tarefas: so o administrador dono" on public.lab_tarefas for all
+  using (auth.uid() = owner_id and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'))
+  with check (auth.uid() = owner_id and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'));
+```
+
+Sem Edge Functions. Na aba **Tarefas** do `laboratorio.html` cada desafio tem um calendário próprio: tocar num dia marca o X
+(fica em `dias`). Os desafios chegam pelo **Colar registro** (campo `tarefas`) ou pelo botão **+ Tarefa**. O botão
+**Resumo para o Claude** copia o andamento de todas as tarefas para colar na conversa. O laboratório também pode ser
+instalado como aplicativo no celular (`laboratorio.webmanifest`).
+
 ## Conta de demonstração por nicho
 
 - `docs/conta-demo-estetica.sql`: cria (ou zera e recria) a conta `demo.estetica@lumos.tec.br` com dados de clínica de estética

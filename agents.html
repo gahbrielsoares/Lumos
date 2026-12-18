@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Agentes de IA | Lumos</title>
   <link rel="icon" type="image/png" href="img/logo.png">
-  <script src="js/logo.js?v=101" defer></script>
-  <link rel="stylesheet" href="css/styles.css?v=101" />
-  <script src="js/dialogs.js?v=101"></script>
+  <script src="js/logo.js?v=102" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=102" />
+  <script src="js/dialogs.js?v=102"></script>
 </head>
 <body>
 
@@ -227,20 +227,20 @@
   </div>
 
   <script type="module">
-    import { requireSession, signOut } from "./js/auth.js?v=101";
-    import { initThemeToggle } from "./js/theme.js?v=101";
-    import { initMobileNav } from "./js/mobileNav.js?v=101";
-    import { renderSidebar } from "./js/sidebar.js?v=101";
-    import { getBusinessConfig } from "./js/businessConfig.js?v=101";
-    import { getBusinessTypeInfo, buildNichePrompt } from "./js/businessTypes.js?v=101";
+    import { requireSession, signOut } from "./js/auth.js?v=102";
+    import { initThemeToggle } from "./js/theme.js?v=102";
+    import { initMobileNav } from "./js/mobileNav.js?v=102";
+    import { renderSidebar } from "./js/sidebar.js?v=102";
+    import { getBusinessConfig } from "./js/businessConfig.js?v=102";
+    import { getBusinessTypeInfo, buildNichePrompt } from "./js/businessTypes.js?v=102";
     import {
       listAgents, getAgent, createAgent, saveAgent, deleteAgent,
       getAiProviders, saveAiProvider,
       getWhatsappProviderConfig, saveWhatsappProviderConfig,
-    } from "./js/agents.js?v=101";
+    } from "./js/agents.js?v=102";
     import {
       SIM_BUSINESS_TYPES, SIM_PROMPTS, createSimulator, prepareSimulator, activateAgentForNumber,
-    } from "./js/simulator.js?v=101";
+    } from "./js/simulator.js?v=102";
 
     await requireSession();
     initThemeToggle();
@@ -552,10 +552,10 @@
     document.getElementById("copy-webhook").addEventListener("click", () => {
       navigator.clipboard.writeText(document.getElementById("webhook-url").value);
     });
-    import("./js/ajuda.js?v=101").then(({ botaoAjuda }) => botaoAjuda("agents"));
+    import("./js/ajuda.js?v=102").then(({ botaoAjuda }) => botaoAjuda("agents"));
   
     // ================= Simulação para apresentação (só administração) =================
-    import("./js/simulacao.js?v=101").then(({ botaoSimular, destacar, ficticio, paraClinica }) => botaoSimular(() => paraClinica({
+    import("./js/simulacao.js?v=102").then(({ botaoSimular, destacar, ficticio, paraClinica }) => botaoSimular(() => paraClinica({
       titulo: "Agentes: a IA que atende no WhatsApp da clínica",
       antes: "O número de WhatsApp da clínica é conectado ao Lumos (leva 1 minuto, lendo um QR Code). Os procedimentos, valores e horários vêm das outras abas.",
       faz: "Cada número tem o seu agente de IA, que atende 24 horas: tira dúvidas sobre os procedimentos, informa valores e marca horários, sempre no tom da clínica e sem dar orientação de saúde.",

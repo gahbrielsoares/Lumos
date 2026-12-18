@@ -1,5 +1,5 @@
-import { supabase } from "./supabaseClient.js?v=101";
-import { getWorkspaceOwnerId } from "./workspace.js?v=101";
+import { supabase } from "./supabaseClient.js?v=102";
+import { getWorkspaceOwnerId } from "./workspace.js?v=102";
 
 // =====================================================================
 // Agente simulador: um agente normal (número de WhatsApp, IA, Kanban...)

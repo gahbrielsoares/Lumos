@@ -7,6 +7,12 @@
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/png" href="img/logo.png" />
+  <link rel="manifest" href="laboratorio.webmanifest?v=102" />
+  <link rel="apple-touch-icon" href="img/app/lab-apple-180.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Laboratório" />
   <style>
     :root {
       --fundo: #000; --cartao: #111114; --cartao2: #18181C; --linha: rgba(255,255,255,.1); --texto: #F5F5F7; --suave: #A1A1A6;
@@ -29,6 +35,8 @@
     .topo nav { margin-left: auto; display: flex; gap: 18px; font-size: 13px; }
     .topo nav a, .topo nav button { color: var(--suave); text-decoration: none; background: none; border: 0; font: inherit; cursor: pointer; padding: 0; }
     .topo nav a:hover, .topo nav button:hover { color: var(--texto); }
+    .topo nav #lk-instalar { color: var(--ouro); font-weight: 600; }
+    @media (display-mode: standalone) { .topo { padding-top: env(safe-area-inset-top); } }
 
     .cab { padding: 64px 0 28px; }
     .cab h1 { font-size: clamp(40px, 7vw, 72px); line-height: 1.03; font-weight: 700; letter-spacing: -0.035em; margin: 0; }
@@ -74,9 +82,11 @@
     @media (max-width: 560px) { .dupla { grid-template-columns: 1fr; } .cab { padding-top: 40px; } }
 
     /* Abas */
-    .abas { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--cartao2); border: 1px solid var(--linha); margin-bottom: 24px; }
+    .abas { display: flex; width: max-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; gap: 4px; padding: 4px; border-radius: 999px; background: var(--cartao2); border: 1px solid var(--linha); margin-bottom: 24px; }
     .aba { height: 36px; padding: 0 18px; border-radius: 999px; border: 0; background: none; color: var(--suave); font: 600 14px var(--fonte); cursor: pointer; }
     .aba[aria-selected="true"] { background: var(--texto); color: #000; }
+    .aba { flex: none; }
+    @media (max-width: 480px) { .aba { padding: 0 12px; font-size: 13.5px; } }
 
     /* Pacientes */
     .pacientes { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; padding-bottom: 80px; }
@@ -135,6 +145,29 @@
     .leitor .origem { color: var(--suave); font-size: 13.5px; margin: -8px 0 18px; }
     .revisar-n { background: rgba(255,255,255,.18); border-radius: 999px; padding: 1px 8px; font-size: 12.5px; }
     .item .estrela { margin-left: auto; color: var(--ouro); }
+    .tarefas { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; padding-bottom: 30px; }
+    .tarefa { background: var(--cartao); border: 1px solid var(--linha); border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .tarefa.feita { border-color: rgba(107,214,139,.5); }
+    .tarefa .linha1 { display: flex; gap: 8px; font-size: 12.5px; color: var(--suave); }
+    .tarefa .linha1 span:last-child { margin-left: auto; }
+    .tarefa h3 { margin: 0; font-size: 19px; letter-spacing: -0.015em; line-height: 1.25; }
+    .tarefa .desc { margin: 0; color: var(--suave); font-size: 14px; white-space: pre-line; }
+    .numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .numeros div { background: var(--cartao2); border-radius: 14px; padding: 10px; text-align: center; }
+    .numeros b { display: block; font-size: 22px; letter-spacing: -0.02em; }
+    .numeros span { font-size: 11.5px; color: var(--suave); }
+    .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .cal .sem { text-align: center; font-size: 11px; color: var(--suave); padding-bottom: 2px; }
+    .cal button { aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--linha); background: var(--cartao2); color: var(--texto); font: 600 13px var(--fonte); cursor: pointer; display: grid; place-items: center; padding: 0; position: relative; }
+    .cal button.x { background: var(--chama); color: #1A0F02; border-color: transparent; font-size: 20px; font-weight: 800; }
+    .cal button.hoje { box-shadow: 0 0 0 2px var(--texto); }
+    .cal button:disabled { opacity: .3; cursor: default; }
+    .cal button.vazio-passado { color: #FF8B6B; }
+    .alerta { font-size: 13.5px; color: #FFB86B; background: rgba(255,184,107,.1); border-radius: 12px; padding: 8px 12px; margin: 0; }
+    .festa { font-size: 14px; color: #6BD68B; margin: 0; font-weight: 600; }
+    .tarefa .acoes { margin: 0; justify-content: flex-start; }
+    .tarefa .acoes .btn { height: 36px; padding: 0 14px; font-size: 13.5px; }
+    .concluidas summary { cursor: pointer; color: var(--suave); font-weight: 600; margin: 10px 0 14px; }
     .dominios-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
     @media (max-width: 720px) { .ficha, .areas, .dominios-form { grid-template-columns: 1fr; } .ficha-cab .acoes { margin-left: 0; justify-content: flex-start; } .sessao { grid-template-columns: 52px 1fr auto; } }
   </style>
@@ -143,7 +176,7 @@
   <header class="topo">
     <div class="wrap">
       <a class="marca" href="index.html"><img src="img/logo.png" alt="" />Lumos <span>· Laboratório</span></a>
-      <nav><a href="inicio.html" id="lk-painel" hidden>Painel</a><button id="lk-sair" hidden>Sair</button></nav>
+      <nav><button id="lk-instalar" hidden>Instalar app</button><a href="inicio.html" id="lk-painel" hidden>Painel</a><button id="lk-sair" hidden>Sair</button></nav>
     </div>
   </header>
 
@@ -155,8 +188,31 @@
     <div id="area"><p class="aviso">Carregando...</p></div>
   </main>
 
+  <script>
+    // Instalar o laboratório como aplicativo (atalho na tela do celular)
+    (function () {
+      var botao = document.getElementById("lk-instalar"), pedido = null;
+      var instalado = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+      var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("sw.js").catch(function () {});
+      if (instalado) return;
+      window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); pedido = e; botao.hidden = false; });
+      window.addEventListener("appinstalled", function () { botao.hidden = true; });
+      if (ios) botao.hidden = false;
+      botao.addEventListener("click", function () {
+        if (pedido) { pedido.prompt(); pedido.userChoice.then(function () { pedido = null; botao.hidden = true; }); return; }
+        var f = document.createElement("div"); f.className = "fundo-modal";
+        f.innerHTML = '<div class="modal" role="dialog" aria-modal="true"><h2>Instalar no celular</h2>' +
+          (ios ? '<p>1. Abra esta página no <b>Safari</b>.</p><p>2. Toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</p><p>3. Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>.</p>'
+               : '<p>1. Abra esta página no <b>Chrome</b>.</p><p>2. Toque no menu <b>⋮</b> no canto de cima.</p><p>3. Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</p>') +
+          '<p style="color:var(--suave);font-size:14px;">Na primeira vez que abrir pelo atalho, entre com a sua conta.</p><div class="acoes"><button class="btn btn-chama">Entendi</button></div></div>';
+        document.body.appendChild(f);
+        f.addEventListener("click", function (e) { if (e.target === f || e.target.closest("button")) f.remove(); });
+      });
+    })();
+  </script>
   <script type="module">
-    import { supabase } from "./js/supabaseClient.js?v=101";
+    import { supabase } from "./js/supabaseClient.js?v=102";
     const $ = (id) => document.getElementById(id);
     const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const TIPOS = { anotacao: ["📝", "Anotação"], link: ["🔗", "Link"], ideia: ["💡", "Ideia"], experimento: ["🧪", "Experimento"] };
@@ -184,18 +240,21 @@
     $("area").innerHTML = `
       <div class="abas" role="tablist" aria-label="Seções do laboratório">
         <button class="aba" role="tab" data-aba="pacientes" aria-selected="false">Pacientes</button>
+        <button class="aba" role="tab" data-aba="tarefas" aria-selected="false">Tarefas</button>
         <button class="aba" role="tab" data-aba="trechos" aria-selected="false">Trechos</button>
         <button class="aba" role="tab" data-aba="itens" aria-selected="false">Anotações</button>
       </div>
       <section id="painel-pacientes" hidden></section>
+      <section id="painel-tarefas" hidden></section>
       <section id="painel-trechos" hidden></section>
       <section id="painel-itens" hidden></section>`;
     function mostrarAba(nome) {
       document.querySelectorAll(".aba").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.aba === nome)));
-      $("painel-pacientes").hidden = nome !== "pacientes"; $("painel-itens").hidden = nome !== "itens"; $("painel-trechos").hidden = nome !== "trechos";
+      $("painel-pacientes").hidden = nome !== "pacientes"; $("painel-itens").hidden = nome !== "itens"; $("painel-trechos").hidden = nome !== "trechos"; $("painel-tarefas").hidden = nome !== "tarefas";
       try { localStorage.setItem("lumos:lab-aba", nome); } catch (_) { /* sem storage */ }
       if (nome === "pacientes" && !pacCarregado) carregarPacientes();
       if (nome === "trechos" && !trCarregado) carregarTrechos();
+      if (nome === "tarefas" && !taCarregado) carregarTarefas();
     }
     document.querySelector(".abas").addEventListener("click", (e) => { const b = e.target.closest("[data-aba]"); if (b) mostrarAba(b.dataset.aba); });
 
@@ -466,8 +525,9 @@
       if (!r || typeof r !== "object" || Array.isArray(r)) throw new Error("O texto colado não é um registro.");
       const lista = [].concat(r.sessao || [], Array.isArray(r.sessoes) ? r.sessoes : []).filter((s) => s && typeof s === "object");
       const trechos = (Array.isArray(r.trechos) ? r.trechos : []).map(trechoOk).filter(Boolean);
-      if (!txt(r.paciente) && !trechos.length) throw new Error("O registro não diz o nome do paciente.");
-      return { nome: txt(r.paciente, 120), anamnese: anamneseOk(r.anamnese), observacoes: txt(r.observacoes ?? r.leitura), sessoes: lista.map(sessaoOk), trechos };
+      const tarefasR = (Array.isArray(r.tarefas) ? r.tarefas : []).map(tarefaOk).filter(Boolean);
+      if (!txt(r.paciente) && !trechos.length && !tarefasR.length) throw new Error("O registro não diz o nome do paciente.");
+      return { nome: txt(r.paciente, 120), anamnese: anamneseOk(r.anamnese), observacoes: txt(r.observacoes ?? r.leitura), sessoes: lista.map(sessaoOk), trechos, tarefas: tarefasR };
     }
     function sessaoOk(s) {
       return { data: dataOk(s.data), tema: txt(s.tema, 120), titulo: txt(s.titulo, 200) || txt(s.tema, 200) || "Sessão", livro: txt(s.livro, 200), autor: txt(s.autor, 200),
@@ -487,8 +547,11 @@
         try {
           if (r.nome && !pacCarregado) await carregarPacientes();
           const nTrechos = await salvarTrechos(r.trechos);
+          const nTarefas = await salvarTarefas(r.tarefas);
+          const extras = [r.trechos.length ? (nTrechos ? `${nTrechos} ${nTrechos === 1 ? "trecho novo" : "trechos novos"}` : "trechos já salvos") : "",
+            r.tarefas.length ? (nTarefas ? `${nTarefas} ${nTarefas === 1 ? "tarefa nova" : "tarefas novas"}` : "tarefas já salvas") : ""].filter(Boolean).join(" e ");
           let p = r.nome ? pacientes.find((x) => x.nome.trim().toLowerCase() === r.nome.toLowerCase()) : null;
-          if (!r.nome) { fechar(); avisar(nTrechos ? `${nTrechos} ${nTrechos === 1 ? "trecho salvo" : "trechos salvos"} na aba Trechos.` : "Esses trechos já estavam salvos."); return; }
+          if (!r.nome) { fechar(); avisar(extras.charAt(0).toUpperCase() + extras.slice(1) + "."); return; }
           if (!p) {
             const { data, error } = await supabase.from("lab_pacientes").insert({ nome: r.nome, anamnese: r.anamnese, observacoes: r.observacoes }).select().single();
             if (error) throw error; p = data; pacientes.push(p);
@@ -500,7 +563,7 @@
           }
           if (r.sessoes.length) { const { error } = await supabase.from("lab_sessoes").insert(r.sessoes.map((s) => ({ ...s, paciente_id: p.id }))); if (error) throw error; }
           fechar(); pacAtual = p.id; await carregarPacientes();
-          if (r.trechos.length) avisar(nTrechos ? `${nTrechos} ${nTrechos === 1 ? "trecho novo" : "trechos novos"} na aba Trechos.` : "Esses trechos já estavam salvos.");
+          if (extras) avisar(`Ficha atualizada: ${extras}.`);
         } catch (e) { msg.textContent = e.message || "Não consegui salvar."; ev.target.disabled = false; }
       });
     }
@@ -595,7 +658,7 @@
       if (!t || typeof t !== "object") return null;
       const texto = txt(t.texto, 40000), titulo = txt(t.titulo, 200);
       if (!texto || !titulo) return null;
-      return { categoria: txt(t.categoria, 60) || "Geral", titulo, texto, livro: txt(t.livro, 200), autor: txt(t.autor, 200), origem_data: /^\d{4}-\d{2}-\d{2}$/.test(String(t.data || "")) ? t.data : hoje(), proxima_revisao: maisDias(1) };
+      return { categoria: txt(t.categoria, 60) || "Geral", titulo, texto, livro: txt(t.livro, 200), autor: txt(t.autor, 200), origem_data: /^\d{4}-\d{2}-\d{2}$/.test(String(t.data || "")) ? t.data : hoje(), proxima_revisao: maisDias(1), favorito: t.favorito === true };
     }
     async function salvarTrechos(lista) {
       if (!lista.length) return 0;
@@ -697,7 +760,154 @@
       });
     }
 
-    let abaInicial = "pacientes"; try { const a = localStorage.getItem("lumos:lab-aba"); abaInicial = ["itens", "trechos"].includes(a) ? a : "pacientes"; } catch (_) { /* sem storage */ }
+    // =====================================================================
+    // ---------- Tarefas: desafios em andamento, cada um com o seu calendário ----------
+    // =====================================================================
+    const iso = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
+    const somaDias = (d, n) => { const x = dataLocal(d); x.setDate(x.getDate() + n); return iso(x); };
+    const entre = (a, b) => Math.round((dataLocal(b) - dataLocal(a)) / 86400000);
+    const ddmm = (d) => { const x = dataLocal(d); return `${String(x.getDate()).padStart(2, "0")}/${String(x.getMonth() + 1).padStart(2, "0")}`; };
+    const inteiro = (v, min, max, padrao) => { const n = Math.round(Number(v)); return isFinite(n) && v !== "" && v != null ? Math.max(min, Math.min(max, n)) : padrao; };
+    let tarefas = [], taCarregado = false;
+
+    function tarefaOk(t) {
+      if (!t || typeof t !== "object") return null;
+      const titulo = txt(t.titulo, 200); if (!titulo) return null;
+      const duracao = inteiro(t.duracao ?? t.duracao_dias, 1, 366, 7);
+      return { titulo, descricao: txt(t.descricao, 2000), categoria: txt(t.categoria, 60), inicio: dataOk(t.inicio), duracao_dias: duracao, meta_dias: inteiro(t.meta ?? t.meta_dias, 1, duracao, duracao) };
+    }
+    async function salvarTarefas(lista) {
+      if (!lista.length) return 0;
+      if (!taCarregado) { const { data, error } = await supabase.from("lab_tarefas").select("*"); if (error) throw new Error(/lab_tarefas/.test(error.message) ? "Falta aplicar a seção 61 do guia de instalação." : error.message); tarefas = data || []; }
+      const ja = new Set(tarefas.filter((t) => t.status === "andamento").map((t) => t.titulo.toLowerCase()));
+      const novas = lista.filter((t) => !ja.has(t.titulo.toLowerCase()));
+      if (!novas.length) return 0;
+      const { error } = await supabase.from("lab_tarefas").insert(novas);
+      if (error) throw new Error(/lab_tarefas/.test(error.message) ? "Falta aplicar a seção 61 do guia de instalação." : error.message);
+      taCarregado = false; if (!$("painel-tarefas").hidden) carregarTarefas();
+      return novas.length;
+    }
+    function numeros(t) {
+      const h = hoje(), fim = somaDias(t.inicio, t.duracao_dias - 1);
+      const marcados = new Set((t.dias || []).filter((d) => d >= t.inicio && d <= fim));
+      let seq = 0, d = marcados.has(h) ? h : somaDias(h, -1);
+      while (marcados.has(d)) { seq++; d = somaDias(d, -1); }
+      const ultimoPassado = [somaDias(h, -1), fim].sort()[0], falhas = [];
+      for (let x = t.inicio; x <= ultimoPassado; x = somaDias(x, 1)) if (!marcados.has(x)) falhas.push(x);
+      const diaAtual = Math.max(0, Math.min(t.duracao_dias, entre(t.inicio, h) + 1));
+      const ontem = somaDias(h, -1);
+      return { marcados, total: marcados.size, seq, falhas, fim, diaAtual, feita: marcados.size >= t.meta_dias, encerrada: h > fim, comecou: h >= t.inicio,
+        alerta: h >= t.inicio && h <= fim && ontem >= t.inicio && !marcados.has(ontem) && !marcados.has(h) };
+    }
+    async function carregarTarefas() {
+      const P = $("painel-tarefas");
+      const { data, error } = await supabase.from("lab_tarefas").select("*").order("inicio", { ascending: true }).order("created_at", { ascending: true });
+      if (error) { P.innerHTML = `<p class="aviso">${/lab_tarefas/.test(error.message) ? "Falta aplicar a seção 61 do guia de instalação." : esc(error.message)}</p>`; return; }
+      tarefas = (data || []).map((t) => ({ ...t, status: t.status || "andamento", dias: t.dias || [] })); taCarregado = true; pintarTarefas();
+    }
+    function calendario(t, n) {
+      const h = hoje(), pad = dataLocal(t.inicio).getDay();
+      let html = ["D", "S", "T", "Q", "Q", "S", "S"].map((s) => `<span class="sem" aria-hidden="true">${s}</span>`).join("") + "<span></span>".repeat(pad);
+      for (let i = 0; i < t.duracao_dias; i++) {
+        const d = somaDias(t.inicio, i), x = n.marcados.has(d), futuro = d > h;
+        html += `<button data-dia="${d}" class="${x ? "x" : ""} ${d === h ? "hoje" : ""} ${!x && d < h ? "vazio-passado" : ""}" ${futuro || t.status !== "andamento" ? "disabled" : ""}
+          aria-label="${dataLonga(d)}${x ? ", marcado" : ""}" aria-pressed="${x}">${x ? "✕" : dataLocal(d).getDate()}</button>`;
+      }
+      return `<div class="cal">${html}</div>`;
+    }
+    function cartaoTarefa(t) {
+      const n = numeros(t);
+      return `<article class="tarefa ${n.feita ? "feita" : ""}" data-ta="${t.id}">
+        <div class="linha1"><span>${esc(t.categoria || "Desafio")}</span><span>${!n.comecou ? `começa em ${ddmm(t.inicio)}` : n.encerrada ? "período encerrado" : `dia ${n.diaAtual} de ${t.duracao_dias}`}</span></div>
+        <h3>${esc(t.titulo)}</h3>
+        ${t.descricao ? `<p class="desc">${esc(t.descricao)}</p>` : ""}
+        <div class="numeros"><div><b>${n.total}</b><span>de ${t.meta_dias} ${t.meta_dias === 1 ? "dia" : "dias"}</span></div><div><b>${n.seq}</b><span>em sequência</span></div><div><b>${n.falhas.length}</b><span>${n.falhas.length === 1 ? "dia em branco" : "dias em branco"}</span></div></div>
+        ${t.status === "andamento" && n.alerta ? `<p class="alerta">Ontem ficou em branco. Nunca falhe duas vezes: hoje conta.</p>` : ""}
+        ${n.feita ? `<p class="festa">Meta cumprida! 🎉</p>` : ""}
+        ${calendario(t, n)}
+        <div class="acoes">${t.status === "andamento" ? `<button class="btn ${n.feita || n.encerrada ? "btn-chama" : "btn-linha"}" data-acao="concluir">Concluir</button>` : `<button class="btn btn-linha" data-acao="reabrir">Reabrir</button>`}
+          <button class="btn btn-linha" data-acao="editar">Editar</button></div>
+      </article>`;
+    }
+    function pintarTarefas() {
+      const P = $("painel-tarefas"), ativas = tarefas.filter((t) => t.status === "andamento"), feitas = tarefas.filter((t) => t.status !== "andamento");
+      P.innerHTML = `
+        <div class="barra"><p class="sub" style="flex:1 1 240px;color:var(--suave);margin:0;">Toque no dia para marcar o X. Comece a sessão colando o resumo na conversa.</p>
+          <button class="btn btn-linha" id="ta-nova">+ Tarefa</button><button class="btn btn-linha" id="ta-colar">Colar registro</button><button class="btn btn-chama" id="ta-resumo">Resumo para o Claude</button></div>
+        <div class="tarefas">${ativas.map(cartaoTarefa).join("") || `<p class="vazio">Nenhuma tarefa em andamento. Os desafios de cada síntese chegam pelo Colar registro.</p>`}</div>
+        ${feitas.length ? `<details class="concluidas"><summary>Concluídas (${feitas.length})</summary><div class="tarefas">${feitas.slice().reverse().map(cartaoTarefa).join("")}</div></details>` : ""}`;
+      P.querySelector("#ta-nova").addEventListener("click", () => editarTarefa());
+      P.querySelector("#ta-colar").addEventListener("click", colarRegistro);
+      P.querySelector("#ta-resumo").addEventListener("click", copiarResumo);
+    }
+    $("painel-tarefas").addEventListener("click", cliqueTarefa);
+    async function cliqueTarefa(e) {
+      const card = e.target.closest("[data-ta]"); if (!card) return;
+      const t = tarefas.find((x) => x.id === card.dataset.ta); if (!t) return;
+      const dia = e.target.closest("[data-dia]"), acao = e.target.closest("[data-acao]")?.dataset.acao;
+      if (dia && !dia.disabled) {
+        const antes = (t.dias || []).slice(), d = dia.dataset.dia;
+        t.dias = antes.includes(d) ? antes.filter((x) => x !== d) : [...antes, d].sort();
+        pintarTarefas();
+        const { error } = await supabase.from("lab_tarefas").update({ dias: t.dias, updated_at: new Date().toISOString() }).eq("id", t.id);
+        if (error) { t.dias = antes; pintarTarefas(); avisar("Não consegui salvar. Confira a internet."); }
+        else if (!antes.includes(d) && numeros(t).total === t.meta_dias) avisar("Meta cumprida! Mais um voto para quem você está se tornando.");
+      } else if (acao === "concluir" || acao === "reabrir") {
+        t.status = acao === "concluir" ? "concluida" : "andamento"; pintarTarefas();
+        await supabase.from("lab_tarefas").update({ status: t.status, updated_at: new Date().toISOString() }).eq("id", t.id);
+      } else if (acao === "editar") editarTarefa(t);
+    }
+    function editarTarefa(t = null) {
+      const v = t || { inicio: hoje(), duracao_dias: 7, meta_dias: 7 };
+      const [f, fechar] = janela(`<h2>${t ? "Editar tarefa" : "Nova tarefa"}</h2>
+        <label class="campo">Título<input id="ta-titulo" maxlength="200" value="${esc(v.titulo || "")}" placeholder="ex.: Fruta no café da manhã" /></label>
+        <label class="campo">Como fazer<textarea id="ta-desc" style="min-height:90px;">${esc(v.descricao || "")}</textarea></label>
+        <div class="dupla">
+          <label class="campo">Categoria<input id="ta-cat" maxlength="60" value="${esc(v.categoria || "")}" placeholder="ex.: Corpo" /></label>
+          <label class="campo">Começa em<input id="ta-inicio" type="date" value="${esc(v.inicio)}" /></label>
+          <label class="campo">Duração (dias)<input id="ta-dur" type="number" min="1" max="366" value="${v.duracao_dias}" /></label>
+          <label class="campo">Meta (dias marcados)<input id="ta-meta" type="number" min="1" max="366" value="${v.meta_dias}" /></label>
+        </div>
+        <div class="msg" id="ta-msg"></div>
+        <div class="acoes">${t ? `<button class="btn btn-perigo esq" id="ta-excluir">Excluir</button>` : ""}<button class="btn btn-linha" data-fechar>Fechar</button><button class="btn btn-chama" id="ta-salvar">Salvar</button></div>`);
+      f.querySelector("#ta-titulo").focus();
+      f.querySelector("#ta-salvar").addEventListener("click", async (ev) => {
+        const val = (id) => f.querySelector(id).value;
+        const linha = tarefaOk({ titulo: val("#ta-titulo"), descricao: val("#ta-desc"), categoria: val("#ta-cat"), inicio: val("#ta-inicio"), duracao: val("#ta-dur"), meta: val("#ta-meta") });
+        if (!linha) { f.querySelector("#ta-msg").textContent = "Dê um título à tarefa."; return; }
+        ev.target.disabled = true;
+        const { error } = t ? await supabase.from("lab_tarefas").update({ ...linha, updated_at: new Date().toISOString() }).eq("id", t.id) : await supabase.from("lab_tarefas").insert(linha);
+        if (error) { f.querySelector("#ta-msg").textContent = error.message; ev.target.disabled = false; return; }
+        fechar(); carregarTarefas();
+      });
+      f.querySelector("#ta-excluir")?.addEventListener("click", async (ev) => {
+        if (!confirmarDuplo(ev.target, "Clique de novo para excluir")) return;
+        await supabase.from("lab_tarefas").delete().eq("id", t.id); fechar(); carregarTarefas();
+      });
+    }
+    // Resumo do andamento para colar na conversa com o Claude
+    async function copiarResumo() {
+      if (!trCarregado) { const { data } = await supabase.from("lab_trechos").select("*"); trechos = data || []; }
+      const linhas = [`Resumo do Laboratório em ${dataLonga(hoje())}`, "", "Tarefas em andamento:"];
+      const ativas = tarefas.filter((t) => t.status === "andamento");
+      for (const t of ativas) {
+        const n = numeros(t);
+        linhas.push(`- ${t.titulo}: ${n.total} de ${t.meta_dias} dias marcados, ${n.seq} em sequência, ${n.falhas.length} em branco${n.falhas.length ? ` (${n.falhas.map(ddmm).join(", ")})` : ""}. ${!n.comecou ? `Começa em ${ddmm(t.inicio)}.` : n.encerrada ? "Período encerrado." : `Dia ${n.diaAtual} de ${t.duracao_dias}.`}${n.feita ? " Meta cumprida." : ""}`);
+      }
+      if (!ativas.length) linhas.push("- nenhuma");
+      const feitas = tarefas.filter((t) => t.status !== "andamento");
+      if (feitas.length) linhas.push("", `Concluídas: ${feitas.map((t) => `${t.titulo} (${numeros(t).total}/${t.meta_dias})`).join("; ")}`);
+      linhas.push("", `Trechos: ${trechos.length} salvos, ${trechos.reduce((s, t) => s + (t.revisoes || 0), 0)} revisões feitas, ${vencidos().length} para revisar hoje.`);
+      const texto = linhas.join("\n");
+      try { await navigator.clipboard.writeText(texto); avisar("Resumo copiado. Cole na conversa com o Claude."); }
+      catch (_) {
+        const [f] = janela(`<h2>Resumo para o Claude</h2><p style="color:var(--suave);margin:-8px 0 12px;">Copie o texto abaixo e cole na conversa.</p>
+          <label class="campo"><textarea id="ta-resumo-texto" readonly>${esc(texto)}</textarea></label><div class="acoes"><button class="btn btn-chama" data-fechar>Fechar</button></div>`);
+        f.querySelector("#ta-resumo-texto").select();
+      }
+    }
+
+    let abaInicial = "tarefas"; try { const a = localStorage.getItem("lumos:lab-aba"); abaInicial = ["itens", "trechos", "pacientes"].includes(a) ? a : "tarefas"; } catch (_) { /* sem storage */ }
     mostrarAba(abaInicial);
   </script>
 </body>

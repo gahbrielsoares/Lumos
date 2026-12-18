@@ -17,7 +17,7 @@ async def main():
   async with async_playwright() as p:
     b = await p.chromium.launch(executable_path=os.environ.get("LUMOS_CHROMIUM") or None)
     ok = lambda c, m: print(("ok: " if c else "FALHOU: ") + m)
-    pg, erros = await abrir(b, ADMIN, "admin", { "lab_itens": [], "lab_pacientes": [], "lab_sessoes": [] })
+    pg, erros = await abrir(b, ADMIN, "admin", { "lab_itens": [], "lab_pacientes": [], "lab_sessoes": [] }, aba="pacientes")
     ok("Nenhum paciente" in await pg.inner_text("#painel-pacientes"), "sem pacientes: explica como começar")
     await pg.click("#p-colar"); await pg.fill("#r-texto", "texto qualquer"); await pg.click("#r-salvar")
     ok("Não encontrei" in await pg.inner_text("#r-msg"), "avisa quando o texto colado não tem registro")
@@ -60,7 +60,7 @@ async def main():
     ok(await pg.locator(".paciente").count() == 1 and "3 sessões" in await pg.inner_text(".paciente"), "lista de pacientes com o resumo")
     await pg.click("#p-novo"); await pg.fill("#e-nome", "SENHOR DARK GRAY"); await pg.click("#e-salvar")
     ok("Já existe" in await pg.inner_text("#e-msg"), "não deixa criar paciente com nome repetido")
-    m, e2 = await abrir(b, ADMIN, "admin", db, 390)
+    m, e2 = await abrir(b, ADMIN, "admin", db, 390, aba="pacientes")
     await m.click(".paciente"); await m.wait_for_timeout(200)
     ok(not await m.evaluate("document.documentElement.scrollWidth > innerWidth + 1"), "ficha no celular sem rolagem lateral")
     await m.screenshot(path="tests/saida/laboratorio_ficha_celular.png", full_page=True)

@@ -5,7 +5,7 @@ from playwright.async_api import async_playwright
 from base_laboratorio import abrir, sem_esperados
 DB = { "lab_itens": [{ "id": "a", "titulo": "Estudar three.js", "tipo": "ideia", "conteudo": "Miniaturas 3D procedurais", "tags": ["3d"], "fixado": True, "updated_at": "2026-12-10T10:00:00Z" },
   { "id": "b", "titulo": "Artigo sobre proporção áurea", "tipo": "link", "link": "https://exemplo.com", "tags": [], "fixado": False, "updated_at": "2026-12-12T10:00:00Z" }],
-  "lab_pacientes": [], "lab_sessoes": [] }
+  "lab_pacientes": [], "lab_sessoes": [], "lab_tarefas": [], "lab_trechos": [] }
 ADMIN = "{ user: { id: 'u1' } }"
 async def main():
   async with async_playwright() as p:
@@ -18,7 +18,7 @@ async def main():
     pg, erros = await abrir(b, ADMIN, "cliente", DB)
     ok("Área restrita" in await pg.inner_text("#area") and await pg.locator(".item, .aba").count() == 0, "cliente logado: área restrita, sem abas nem itens")
     pg, erros = await abrir(b, ADMIN, "admin", DB)
-    ok(await pg.locator('[data-aba="pacientes"][aria-selected="true"]').count() == 1, "abre na aba Pacientes")
+    ok(await pg.locator('[data-aba="tarefas"][aria-selected="true"]').count() == 1, "abre na aba Tarefas")
     await pg.click('[data-aba="itens"]')
     ok(await pg.locator(".item").count() == 2 and "fixado" in await pg.inner_text(".item >> nth=0"), "administrador: vê os itens, com o fixado primeiro")
     await pg.screenshot(path="tests/saida/laboratorio.png")
