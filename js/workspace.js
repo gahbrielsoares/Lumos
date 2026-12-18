@@ -1,4 +1,4 @@
-import { supabase } from "./supabaseClient.js?v=102";
+import { supabase } from "./supabaseClient.js?v=103";
 
 // =====================================================================
 // Estabelecimento atual

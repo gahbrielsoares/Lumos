@@ -1,5 +1,5 @@
-import { supabase } from "./supabaseClient.js?v=102";
-import { getWorkspaceOwnerId } from "./workspace.js?v=102";
+import { supabase } from "./supabaseClient.js?v=103";
+import { getWorkspaceOwnerId } from "./workspace.js?v=103";
 
 // =====================================================================
 // Funções comuns das abas de ERP (Financeiro, Estoque, Compras, Relatórios)
