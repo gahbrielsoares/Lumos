@@ -127,6 +127,14 @@
     .leitura h4 { margin: 18px 0 4px; font-size: 13px; color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }
     .leitura p { margin: 0; white-space: pre-line; line-height: 1.6; }
     .ok { color: #6BD68B; }
+    .leitor { width: min(760px, 100%); }
+    .leitor .corpo { font-size: 17.5px; line-height: 1.7; }
+    .leitor .corpo p { margin: 0 0 14px; }
+    .leitor .corpo h3 { font-size: 21px; margin: 0 0 14px; letter-spacing: -0.015em; }
+    .leitor .corpo i { color: var(--suave); }
+    .leitor .origem { color: var(--suave); font-size: 13.5px; margin: -8px 0 18px; }
+    .revisar-n { background: rgba(255,255,255,.18); border-radius: 999px; padding: 1px 8px; font-size: 12.5px; }
+    .item .estrela { margin-left: auto; color: var(--ouro); }
     .dominios-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
     @media (max-width: 720px) { .ficha, .areas, .dominios-form { grid-template-columns: 1fr; } .ficha-cab .acoes { margin-left: 0; justify-content: flex-start; } .sessao { grid-template-columns: 52px 1fr auto; } }
   </style>
@@ -148,7 +156,7 @@
   </main>
 
   <script type="module">
-    import { supabase } from "./js/supabaseClient.js?v=100";
+    import { supabase } from "./js/supabaseClient.js?v=101";
     const $ = (id) => document.getElementById(id);
     const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const TIPOS = { anotacao: ["📝", "Anotação"], link: ["🔗", "Link"], ideia: ["💡", "Ideia"], experimento: ["🧪", "Experimento"] };
@@ -176,15 +184,18 @@
     $("area").innerHTML = `
       <div class="abas" role="tablist" aria-label="Seções do laboratório">
         <button class="aba" role="tab" data-aba="pacientes" aria-selected="false">Pacientes</button>
+        <button class="aba" role="tab" data-aba="trechos" aria-selected="false">Trechos</button>
         <button class="aba" role="tab" data-aba="itens" aria-selected="false">Anotações</button>
       </div>
       <section id="painel-pacientes" hidden></section>
+      <section id="painel-trechos" hidden></section>
       <section id="painel-itens" hidden></section>`;
     function mostrarAba(nome) {
       document.querySelectorAll(".aba").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.aba === nome)));
-      $("painel-pacientes").hidden = nome !== "pacientes"; $("painel-itens").hidden = nome !== "itens";
+      $("painel-pacientes").hidden = nome !== "pacientes"; $("painel-itens").hidden = nome !== "itens"; $("painel-trechos").hidden = nome !== "trechos";
       try { localStorage.setItem("lumos:lab-aba", nome); } catch (_) { /* sem storage */ }
       if (nome === "pacientes" && !pacCarregado) carregarPacientes();
+      if (nome === "trechos" && !trCarregado) carregarTrechos();
     }
     document.querySelector(".abas").addEventListener("click", (e) => { const b = e.target.closest("[data-aba]"); if (b) mostrarAba(b.dataset.aba); });
 
@@ -452,9 +463,11 @@
       const i = t.indexOf("{"), j = t.lastIndexOf("}");
       if (i < 0 || j < i) throw new Error("Não encontrei o registro no texto colado. Copie o bloco inteiro que recebeu na conversa.");
       let r; try { r = JSON.parse(t.slice(i, j + 1)); } catch (_) { throw new Error("O registro está incompleto ou cortado. Copie o bloco inteiro de novo."); }
-      if (!r || typeof r !== "object" || Array.isArray(r) || !txt(r.paciente)) throw new Error("O registro não diz o nome do paciente.");
+      if (!r || typeof r !== "object" || Array.isArray(r)) throw new Error("O texto colado não é um registro.");
       const lista = [].concat(r.sessao || [], Array.isArray(r.sessoes) ? r.sessoes : []).filter((s) => s && typeof s === "object");
-      return { nome: txt(r.paciente, 120), anamnese: anamneseOk(r.anamnese), observacoes: txt(r.observacoes ?? r.leitura), sessoes: lista.map(sessaoOk) };
+      const trechos = (Array.isArray(r.trechos) ? r.trechos : []).map(trechoOk).filter(Boolean);
+      if (!txt(r.paciente) && !trechos.length) throw new Error("O registro não diz o nome do paciente.");
+      return { nome: txt(r.paciente, 120), anamnese: anamneseOk(r.anamnese), observacoes: txt(r.observacoes ?? r.leitura), sessoes: lista.map(sessaoOk), trechos };
     }
     function sessaoOk(s) {
       return { data: dataOk(s.data), tema: txt(s.tema, 120), titulo: txt(s.titulo, 200) || txt(s.tema, 200) || "Sessão", livro: txt(s.livro, 200), autor: txt(s.autor, 200),
@@ -472,7 +485,10 @@
         try { r = lerRegistro(f.querySelector("#r-texto").value); } catch (e) { msg.textContent = e.message; return; }
         ev.target.disabled = true; msg.textContent = "";
         try {
-          let p = pacientes.find((x) => x.nome.trim().toLowerCase() === r.nome.toLowerCase());
+          if (r.nome && !pacCarregado) await carregarPacientes();
+          const nTrechos = await salvarTrechos(r.trechos);
+          let p = r.nome ? pacientes.find((x) => x.nome.trim().toLowerCase() === r.nome.toLowerCase()) : null;
+          if (!r.nome) { fechar(); avisar(nTrechos ? `${nTrechos} ${nTrechos === 1 ? "trecho salvo" : "trechos salvos"} na aba Trechos.` : "Esses trechos já estavam salvos."); return; }
           if (!p) {
             const { data, error } = await supabase.from("lab_pacientes").insert({ nome: r.nome, anamnese: r.anamnese, observacoes: r.observacoes }).select().single();
             if (error) throw error; p = data; pacientes.push(p);
@@ -484,6 +500,7 @@
           }
           if (r.sessoes.length) { const { error } = await supabase.from("lab_sessoes").insert(r.sessoes.map((s) => ({ ...s, paciente_id: p.id }))); if (error) throw error; }
           fechar(); pacAtual = p.id; await carregarPacientes();
+          if (r.trechos.length) avisar(nTrechos ? `${nTrechos} ${nTrechos === 1 ? "trecho novo" : "trechos novos"} na aba Trechos.` : "Esses trechos já estavam salvos.");
         } catch (e) { msg.textContent = e.message || "Não consegui salvar."; ev.target.disabled = false; }
       });
     }
@@ -566,7 +583,121 @@
       });
     }
 
-    let abaInicial = "pacientes"; try { abaInicial = localStorage.getItem("lumos:lab-aba") === "itens" ? "itens" : "pacientes"; } catch (_) { /* sem storage */ }
+    // =====================================================================
+    // ---------- Trechos: os melhores pedaços das sínteses, com revisão espaçada ----------
+    // =====================================================================
+    const INTERVALOS = [1, 3, 7, 14, 30, 60, 120];
+    const maisDias = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+    let trechos = [], trCarregado = false, trFiltro = "";
+    const vencidos = () => trechos.filter((t) => t.proxima_revisao && t.proxima_revisao <= hoje());
+
+    function trechoOk(t) {
+      if (!t || typeof t !== "object") return null;
+      const texto = txt(t.texto, 40000), titulo = txt(t.titulo, 200);
+      if (!texto || !titulo) return null;
+      return { categoria: txt(t.categoria, 60) || "Geral", titulo, texto, livro: txt(t.livro, 200), autor: txt(t.autor, 200), origem_data: /^\d{4}-\d{2}-\d{2}$/.test(String(t.data || "")) ? t.data : hoje(), proxima_revisao: maisDias(1) };
+    }
+    async function salvarTrechos(lista) {
+      if (!lista.length) return 0;
+      if (!trCarregado) { const { data } = await supabase.from("lab_trechos").select("*"); trechos = data || []; }
+      const chave = (t) => `${t.titulo}|${t.livro || ""}`.toLowerCase();
+      const ja = new Set(trechos.map(chave)), novos = lista.filter((t) => !ja.has(chave(t)));
+      if (!novos.length) return 0;
+      const { error } = await supabase.from("lab_trechos").insert(novos);
+      if (error) throw new Error(/lab_trechos/.test(error.message) ? "Falta aplicar a seção 60 do guia de instalação." : error.message);
+      trCarregado = false; if (!$("painel-trechos").hidden) carregarTrechos();
+      return novos.length;
+    }
+    function avisar(texto) {
+      const a = document.createElement("div");
+      a.setAttribute("role", "status"); a.textContent = texto;
+      a.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:var(--texto);color:#000;padding:12px 20px;border-radius:999px;font:600 14.5px var(--fonte);max-width:calc(100% - 32px);text-align:center;";
+      document.body.appendChild(a); setTimeout(() => a.remove(), 4000);
+    }
+    // Texto do trecho com o básico de formatação: **negrito**, *itálico* e ### título
+    function formatar(t) {
+      return esc(t).split(/\n{2,}/).map((bloco) => {
+        let b = bloco.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<i>$1</i>").replace(/\n/g, "<br>");
+        return /^#{1,4}\s/.test(bloco) ? `<h3>${b.replace(/^#{1,4}\s/, "")}</h3>` : `<p>${b}</p>`;
+      }).join("");
+    }
+    const resumoTexto = (t) => t.replace(/[#*]/g, "").replace(/\((pausa|.*?)\)/g, "").replace(/\s+/g, " ").trim();
+
+    async function carregarTrechos() {
+      const P = $("painel-trechos");
+      const { data, error } = await supabase.from("lab_trechos").select("*").order("created_at", { ascending: false });
+      if (error) { P.innerHTML = `<p class="aviso">${/lab_trechos/.test(error.message) ? "Falta aplicar a seção 60 do guia de instalação." : esc(error.message)}</p>`; return; }
+      trechos = data || []; trCarregado = true; pintarTrechos();
+    }
+    function pintarTrechos() {
+      const P = $("painel-trechos"), cats = [...new Set(trechos.map((t) => t.categoria))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+      if (trFiltro && !cats.includes(trFiltro) && trFiltro !== "★") trFiltro = "";
+      const n = vencidos().length, busca = $("t-busca")?.value || "";
+      P.innerHTML = `
+        <div class="barra">
+          <label class="busca"><span aria-hidden="true">⌕</span><input id="t-busca" placeholder="Buscar nos trechos" autocomplete="off" value="${esc(busca)}" /></label>
+          <button class="btn btn-linha" id="t-colar">Colar registro</button>
+          <button class="btn btn-chama" id="t-revisar" ${n ? "" : "disabled"}>Revisar agora <span class="revisar-n">${n}</span></button>
+        </div>
+        <div class="filtros" id="t-filtros" role="group" aria-label="Filtrar por categoria" style="margin:-8px 0 22px;">
+          <button class="filtro" data-c="" aria-pressed="${!trFiltro}">Todos</button>
+          <button class="filtro" data-c="★" aria-pressed="${trFiltro === "★"}">★ Favoritos</button>
+          ${cats.map((c) => `<button class="filtro" data-c="${esc(c)}" aria-pressed="${trFiltro === c}">${esc(c)}</button>`).join("")}
+        </div>
+        <div class="grade" id="t-grade"></div>`;
+      P.querySelector("#t-busca").addEventListener("input", pintarGradeTrechos);
+      P.querySelector("#t-colar").addEventListener("click", colarRegistro);
+      P.querySelector("#t-revisar").addEventListener("click", () => { const v = vencidos(); if (v.length) lerTrecho(v[0], true); });
+      P.querySelector("#t-filtros").addEventListener("click", (e) => { const b = e.target.closest("[data-c]"); if (!b) return; trFiltro = b.dataset.c; pintarTrechos(); });
+      P.querySelector("#t-grade").addEventListener("click", (e) => { const c = e.target.closest("[data-tr]"); if (c) lerTrecho(trechos.find((t) => t.id === c.dataset.tr)); });
+      pintarGradeTrechos();
+    }
+    function pintarGradeTrechos() {
+      const q = $("t-busca").value.trim().toLowerCase();
+      const lista = trechos.filter((t) => (!trFiltro || (trFiltro === "★" ? t.favorito : t.categoria === trFiltro)) && (!q || `${t.titulo} ${t.texto} ${t.livro || ""} ${t.categoria}`.toLowerCase().includes(q)));
+      $("t-grade").innerHTML = lista.map((t) => `<button class="item" data-tr="${t.id}">
+          <span class="linha1">${esc(t.categoria)}${t.favorito ? `<span class="estrela" title="Favorito">★</span>` : ""}</span>
+          <h3>${esc(t.titulo)}</h3>
+          <p>${esc(resumoTexto(t.texto))}</p>
+          <span class="rodape">${t.livro ? `<span class="tag">${esc(t.livro)}</span>` : ""}<span style="margin-left:auto;">${t.revisoes ? `revisado ${t.revisoes}×` : "nunca revisado"}</span></span>
+        </button>`).join("")
+        || `<p class="vazio">${trechos.length ? "Nada encontrado com esse filtro." : "Ainda sem trechos. No fim de cada síntese, os trechos que você quiser guardar vêm no registro: cole em Colar registro e eles aparecem aqui."}</p>`;
+    }
+    function lerTrecho(t, emRevisao = false) {
+      if (!t) return;
+      const prox = INTERVALOS[Math.min(t.revisoes || 0, INTERVALOS.length - 1)];
+      const [f, fechar] = janela(`<h2>${esc(t.titulo)}</h2>
+        <p class="origem">${esc(t.categoria)}${t.livro ? ` · ${esc(t.livro)}${t.autor ? `, ${esc(t.autor)}` : ""}` : ""}${t.origem_data ? ` · ${dataLonga(t.origem_data)}` : ""}</p>
+        <div class="corpo">${formatar(t.texto)}</div>
+        <div class="msg" id="l-msg"></div>
+        <div class="acoes" style="margin-top:20px;">
+          <button class="btn btn-perigo esq" id="l-excluir">Excluir</button>
+          <button class="btn btn-linha" id="l-fav">${t.favorito ? "★ Favorito" : "☆ Favoritar"}</button>
+          <button class="btn btn-linha" data-fechar>Fechar</button>
+          <button class="btn btn-chama" id="l-revisei" title="Volta em ${prox} ${prox === 1 ? "dia" : "dias"}">Revisei</button>
+        </div>`);
+      f.querySelector(".modal").classList.add("leitor");
+      f.querySelector("#l-fav").addEventListener("click", async (ev) => {
+        t.favorito = !t.favorito; ev.target.textContent = t.favorito ? "★ Favorito" : "☆ Favoritar";
+        await supabase.from("lab_trechos").update({ favorito: t.favorito, updated_at: new Date().toISOString() }).eq("id", t.id); pintarTrechos();
+      });
+      f.querySelector("#l-revisei").addEventListener("click", async (ev) => {
+        ev.target.disabled = true;
+        const mud = { revisoes: (t.revisoes || 0) + 1, proxima_revisao: maisDias(prox), ultima_revisao: new Date().toISOString() };
+        const { error } = await supabase.from("lab_trechos").update(mud).eq("id", t.id);
+        if (error) { f.querySelector("#l-msg").textContent = error.message; ev.target.disabled = false; return; }
+        Object.assign(t, mud); fechar(); pintarTrechos();
+        const v = vencidos();
+        if (emRevisao && v.length) lerTrecho(v[0], true);
+        else avisar(emRevisao ? "Revisão do dia concluída." : `Volta para revisão em ${prox} ${prox === 1 ? "dia" : "dias"}.`);
+      });
+      f.querySelector("#l-excluir").addEventListener("click", async (ev) => {
+        if (!confirmarDuplo(ev.target, "Clique de novo para excluir")) return;
+        await supabase.from("lab_trechos").delete().eq("id", t.id); trechos = trechos.filter((x) => x.id !== t.id); fechar(); pintarTrechos();
+      });
+    }
+
+    let abaInicial = "pacientes"; try { const a = localStorage.getItem("lumos:lab-aba"); abaInicial = ["itens", "trechos"].includes(a) ? a : "pacientes"; } catch (_) { /* sem storage */ }
     mostrarAba(abaInicial);
   </script>
 </body>

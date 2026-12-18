@@ -1,6 +1,6 @@
 import asyncio, json
 from playwright.async_api import async_playwright
-exec(open('tests/navegador/base_paginas.py').read().split("async def run(page):")[0].replace("?v=100","?v=100").replace("?v=100","?v=100"))
+exec(open('tests/navegador/base_paginas.py').read().split("async def run(page):")[0].replace("?v=101","?v=101").replace("?v=101","?v=101"))
 STUBS["supabaseClient.js"]=r'''
 const DB={fornecedores:[{id:"f1",nome:"Covabra"}],compras:[],fin_lancamentos:[],estoque_mov:[],
  products:[

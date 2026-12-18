@@ -2596,6 +2596,40 @@ Sem Edge Functions. Na aba **Pacientes** do `laboratorio.html` fica a ficha de c
 áreas em desenvolvimento, livros estudados e sessões). As sessões de síntese acontecem numa conversa com o Claude, que no
 final entrega um "registro"; o administrador cola esse registro no botão **Colar registro** e ele vai para estas tabelas.
 
+## 60. Laboratório: trechos para revisar
+
+No **SQL Editor**:
+
+```sql
+-- ===== Laboratório: trechos favoritos das sínteses, por categoria, com revisão espaçada =====
+create table if not exists public.lab_trechos (
+  id uuid default gen_random_uuid() primary key,
+  owner_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  categoria text not null check (length(categoria) between 1 and 60),
+  titulo text not null check (length(titulo) between 1 and 200),
+  texto text not null check (length(texto) between 1 and 40000),
+  livro text,
+  autor text,
+  origem_data date,
+  favorito boolean not null default false,
+  revisoes integer not null default 0 check (revisoes >= 0),
+  proxima_revisao date not null default (current_date + 1),
+  ultima_revisao timestamptz,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+create index if not exists lab_trechos_owner on public.lab_trechos (owner_id, proxima_revisao);
+alter table public.lab_trechos enable row level security;
+drop policy if exists "Laboratorio trechos: so o administrador dono" on public.lab_trechos;
+create policy "Laboratorio trechos: so o administrador dono" on public.lab_trechos for all
+  using (auth.uid() = owner_id and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'))
+  with check (auth.uid() = owner_id and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'));
+```
+
+Sem Edge Functions. Na aba **Trechos** do `laboratorio.html` ficam os trechos das sínteses, separados por categoria. O botão
+**Revisar agora** mostra os que estão no dia de revisão; cada "Revisei" agenda a próxima em 1, 3, 7, 14, 30, 60 e 120 dias.
+Os trechos chegam pelo mesmo **Colar registro** (campo `trechos`).
+
 ## Conta de demonstração por nicho
 
 - `docs/conta-demo-estetica.sql`: cria (ou zera e recria) a conta `demo.estetica@lumos.tec.br` com dados de clínica de estética

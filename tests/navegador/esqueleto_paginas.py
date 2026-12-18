@@ -1,6 +1,6 @@
 import asyncio
 from playwright.async_api import async_playwright
-exec(open('tests/navegador/base_menu_real.py').read().split("async def main():")[0].replace("?v=100","?v=100").replace("?v=100","?v=100"))
+exec(open('tests/navegador/base_menu_real.py').read().split("async def main():")[0].replace("?v=101","?v=101").replace("?v=101","?v=101"))
 PAGES=["dashboard","kanban","clientes","agendamentos","products","mesas","cozinha","ficha-tecnica","estoque","compras","pdv","financeiro","relatorios","contabilidade","fiscal","agents","integracoes","equipe","settings","admin","leads","follow-up"]
 async def main():
   async with async_playwright() as p:

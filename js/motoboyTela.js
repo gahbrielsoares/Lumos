@@ -2,7 +2,7 @@
 // Tela do entregador: usada pelo link de rastreio (entregador.html, sem login)
 // e pela aba Minhas entregas (motoboy.html, entregador com login no Lumos)
 // =====================================================================
-import { supabase } from "./supabaseClient.js?v=100";
+import { supabase } from "./supabaseClient.js?v=101";
 
 export const MARCACAO = `    <div class="mb-topo"><img src="img/logo.png" alt="" /><div><b id="mb-ola">Entregas</b><div style="font-size:12.5px; opacity:.7;" id="mb-validade"></div></div></div>
     <div class="mb-card" id="mb-gps-card">

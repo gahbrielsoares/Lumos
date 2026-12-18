@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Equipe | Lumos</title>
   <link rel="icon" type="image/png" href="img/logo.png">
-  <script src="js/logo.js?v=100" defer></script>
-  <link rel="stylesheet" href="css/styles.css?v=100" />
-  <script src="js/dialogs.js?v=100"></script>
+  <script src="js/logo.js?v=101" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=101" />
+  <script src="js/dialogs.js?v=101"></script>
 </head>
 <body>
 
@@ -38,12 +38,12 @@
   </div>
 
   <script type="module">
-    import { requireSession, signOut } from "./js/auth.js?v=100";
-    import { initThemeToggle } from "./js/theme.js?v=100";
-    import { initMobileNav } from "./js/mobileNav.js?v=100";
-    import { renderSidebar } from "./js/sidebar.js?v=100";
-    import { supabase } from "./js/supabaseClient.js?v=100";
-    import { brl, esc, num, todayISO, fmtDate, addDaysISO, monthRange, ownerId, moverEstoque, modal } from "./js/erp.js?v=100";
+    import { requireSession, signOut } from "./js/auth.js?v=101";
+    import { initThemeToggle } from "./js/theme.js?v=101";
+    import { initMobileNav } from "./js/mobileNav.js?v=101";
+    import { renderSidebar } from "./js/sidebar.js?v=101";
+    import { supabase } from "./js/supabaseClient.js?v=101";
+    import { brl, esc, num, todayISO, fmtDate, addDaysISO, monthRange, ownerId, moverEstoque, modal } from "./js/erp.js?v=101";
 
     await requireSession();
     initThemeToggle();
@@ -52,8 +52,8 @@
     document.getElementById("logout-link").addEventListener("click", (e) => { e.preventDefault(); signOut(); });
     const owner_id = await ownerId();
 
-    const { NAV_ITEMS } = await import("./js/sidebar.js?v=100");
-    const { getBusinessConfig } = await import("./js/businessConfig.js?v=100");
+    const { NAV_ITEMS } = await import("./js/sidebar.js?v=101");
+    const { getBusinessConfig } = await import("./js/businessConfig.js?v=101");
     const FUNCOES = {
       garcom: { label: "Garçom", tabs: ["mesas", "cozinha"], dica: "Abre comandas nas mesas, lança pedidos e fecha a conta. Marque PDV e Caixa se ele também opera o caixa." },
       cozinha: { label: "Cozinha", tabs: ["cozinha"], dica: "Vê e movimenta os pedidos na tela da Cozinha." },
@@ -217,7 +217,7 @@
     load();
   
     // ================= Simulação para apresentação (só administração) =================
-    import("./js/simulacao.js?v=100").then(({ botaoSimular, destacar, ficticio, esconder, paraClinica }) => botaoSimular(() => paraClinica({
+    import("./js/simulacao.js?v=101").then(({ botaoSimular, destacar, ficticio, esconder, paraClinica }) => botaoSimular(() => paraClinica({
       antes: "O dono cadastra quem trabalha na clínica: recepção, esteticistas, gerente e até o contador.",
       passos: {
         0: { acao: () => {
